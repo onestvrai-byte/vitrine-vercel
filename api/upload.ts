@@ -20,7 +20,8 @@ export async function POST(request: Request): Promise<Response> {
   if (contenu.byteLength > TAILLE_MAX) return json({ erreur: "Photo trop lourde (4 Mo maximum)." }, 413);
 
   try {
-    const { adresse } = await ecrire(`articles/photo.${extension}`, contenu, {
+    const dossier = new URL(request.url).searchParams.get("dossier") === "retours" ? "retours-photos" : "articles";
+    const { adresse } = await ecrire(`${dossier}/photo.${extension}`, contenu, {
       contentType: type,
       addRandomSuffix: true,
       cacheControlMaxAge: 60 * 60 * 24 * 365,

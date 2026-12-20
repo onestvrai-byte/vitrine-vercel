@@ -171,14 +171,17 @@ export const articles: Article[] = [
 ];
 
 /* ---------- 5. Retours clients ----------
+   Le plus simple : les publier depuis l'espace admin (onglet « Retour client »).
    Ajoutez uniquement de vrais avis, avec l'accord du client.
    "capture" (facultatif) = une image dans public/images/, ex. "/images/avis-1.jpg" */
 export type RetourClient = {
-  prenom: string;
+  id?: string;        // rempli automatiquement pour les retours publiés depuis l'admin
+  prenom?: string;
   ville?: string;
-  texte: string;
+  texte?: string;
   date?: string;
-  capture?: string;
+  capture?: string;   // une image (ajout manuel)
+  photos?: string[];  // plusieurs photos (ajout depuis l'admin)
 };
 
 export const retoursClients: RetourClient[] = [

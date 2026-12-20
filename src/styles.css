@@ -175,7 +175,9 @@ img { display: block; max-width: 100%; }
 .liste-avis { display: grid; gap: 14px; }
 @media (min-width: 720px) { .liste-avis { grid-template-columns: 1fr 1fr; } }
 .avis { background: var(--carte); border: 1px solid var(--bord); border-radius: var(--rayon); padding: 16px; }
-.avis img { border-radius: 12px; margin-bottom: 12px; width: 100%; }
+.avis .galerie { margin-bottom: 12px; }
+.avis .galerie-diapo { aspect-ratio: 1; }
+.avis-texte { margin-top: 4px; }
 .avis p { line-height: 1.5; }
 .avis .petit-gris { text-align: left; }
 
@@ -298,3 +300,8 @@ a.carte { text-decoration: none; }
 .photo-cible .bouton-photo { min-height: 36px; padding: 0 14px; font-size: 0.82rem; margin-top: 4px; }
 .carte-score { position: absolute; left: 8px; top: 8px; background: rgba(255,253,249,0.94); color: var(--accent); font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
 button.bouton-wa { border: 0; cursor: pointer; }
+
+.admin-onglets { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #f1e6d8; padding: 4px; border-radius: 14px; margin: 6px 0 18px; }
+.admin-onglets button { min-height: 44px; border-radius: 11px; text-align: center; font-weight: 600; color: var(--gris); }
+.admin-onglets button.actif { background: var(--carte); color: var(--texte); box-shadow: 0 1px 4px rgba(70,45,25,0.12); }
+.admin-vignette-vide { width: 52px; height: 52px; border-radius: 10px; background: #f1e6d8; display: grid; place-items: center; font-family: var(--serif); font-size: 1.8rem; color: var(--accent); flex: none; }

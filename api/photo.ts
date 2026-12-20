@@ -1,10 +1,10 @@
 /* GET /api/photo?p=articles/... — sert une photo quand le stockage est en mode « Private ».
-   Seul le dossier « articles/ » (les photos de la vitrine) est accessible. */
-import { lire } from "./_stockage.js";
+   Seuls les dossiers de photos publiques (vitrine et retours clients) sont accessibles. */
+import { DOSSIERS_PHOTOS, lire } from "./_stockage.js";
 
 export async function GET(request: Request): Promise<Response> {
   const p = new URL(request.url).searchParams.get("p") ?? "";
-  if (!p.startsWith("articles/") || p.includes("..")) return new Response("Introuvable", { status: 404 });
+  if (!DOSSIERS_PHOTOS.some((d) => p.startsWith(d)) || p.includes("..")) return new Response("Introuvable", { status: 404 });
 
   try {
     const fichier = await lire(p);

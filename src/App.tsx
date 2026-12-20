@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { boutique, categories, retoursClients, type Article } from "../data/catalogue";
+import { boutique, categories, type Article } from "../data/catalogue";
 import { FournisseurArticles, useArticles } from "./donnees";
 import Admin from "./Admin";
 import { BarreRecherche, PageRecherche } from "./Recherche";
@@ -139,7 +139,7 @@ function CarteArticle({ a }: { a: Article }) {
 
 /* ---------- Pages ---------- */
 function Accueil() {
-  const { articles } = useArticles();
+  const { articles, retours } = useArticles();
   const nbSelection = articles.filter((a) => a.selectionWhatsApp).length;
   const desc = (id: string) => categories.find((c) => c.id === id)?.description;
   return (
@@ -156,8 +156,8 @@ function Accueil() {
           <Tuile sombre icone={<IconChaussure size={30} />} titre="Chaussures" sousTitre={desc("chaussures")} onClick={() => aller("/c/chaussures")} />
           <Tuile icone={<IconSac size={30} />} titre="Sacs" sousTitre={desc("sacs")} onClick={() => aller("/c/sacs")} />
           <Tuile large avis badge="Avis & preuves" icone={<IconAvis size={30} />} titre="Retours clients"
-            sousTitre={retoursClients.length
-              ? `${retoursClients.length} retour${retoursClients.length > 1 ? "s" : ""} : tailles, qualité, déballages en boîte et dustbag`
+            sousTitre={retours.length
+              ? `${retours.length} retour${retours.length > 1 ? "s" : ""} : tailles, qualité, déballages en boîte et dustbag`
               : "Tailles, qualité, déballages en boîte et dustbag"}
             onClick={() => aller("/retours")} />
           <Tuile icone={<IconMaison size={30} />} titre="Autres" sousTitre={desc("autres")} onClick={() => aller("/c/autres")} />
@@ -304,25 +304,30 @@ function Fiche({ id }: { id: string }) {
 }
 
 function Retours() {
+  const { retours, chargement } = useArticles();
   return (
     <>
       <EnTete titre="Retours clients" avecRetour />
       <main className="page">
         <h1 className="grand-titre">Retours clients</h1>
         <p className="sous-titre">Tailles, qualité, déballages en boîte et dustbag : les retours partagés par nos clients.</p>
-        {retoursClients.length ? (
+        {retours.length ? (
           <div className="liste-avis">
-            {retoursClients.map((r, i) => (
-              <article key={i} className="avis">
-                {r.capture && <img src={r.capture} alt={`Retour de ${r.prenom}`} loading="lazy" />}
-                <p>« {r.texte} »</p>
-                <span className="petit-gris">{r.prenom}{r.ville ? ` · ${r.ville}` : ""}{r.date ? ` · ${r.date}` : ""}</span>
-              </article>
-            ))}
+            {retours.map((r, i) => {
+              const photos = r.photos?.length ? r.photos : r.capture ? [r.capture] : [];
+              const signature = [r.prenom, r.ville, r.date].filter(Boolean).join(" · ");
+              return (
+                <article key={r.id ?? i} className="avis">
+                  {photos.length > 0 && <Galerie photos={photos} titre={`Retour client${r.prenom ? ` de ${r.prenom}` : ""}`} />}
+                  {r.texte && <p className="avis-texte">« {r.texte} »</p>}
+                  {signature && <span className="petit-gris">{signature}</span>}
+                </article>
+              );
+            })}
           </div>
         ) : (
           <div className="vide">
-            <p>Les premiers retours (photos de déballage, essayages, avis) seront publiés ici.</p>
+            <p>{chargement ? "Chargement…" : "Les premiers retours (photos de déballage, essayages, avis) seront publiés ici."}</p>
             <BoutonWhatsApp message="Bonjour, je souhaite laisser un avis sur ma commande." libelle="Laisser un avis" />
           </div>
         )}

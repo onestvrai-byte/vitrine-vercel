@@ -4,15 +4,16 @@
    Si l'API ne répond pas, la vitrine affiche simplement la liste locale
    (et donc ses messages « Nouveautés en préparation » tant qu'elle est vide). */
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { articles as articlesLocaux, type Article } from "../data/catalogue";
+import { articles as articlesLocaux, retoursClients as retoursLocaux, type Article, type RetourClient } from "../data/catalogue";
 
 type Etat = {
   articles: Article[];
+  retours: RetourClient[];
   chargement: boolean;
   recharger: () => Promise<void>;
 };
 
-const Contexte = createContext<Etat>({ articles: articlesLocaux, chargement: false, recharger: async () => {} });
+const Contexte = createContext<Etat>({ articles: articlesLocaux, retours: retoursLocaux, chargement: false, recharger: async () => {} });
 
 function fusionner(distants: Article[]): Article[] {
   const ids = new Set(distants.map((a) => a.id));
@@ -21,9 +22,14 @@ function fusionner(distants: Article[]): Article[] {
 
 export function FournisseurArticles({ children }: { children: ReactNode }) {
   const [articles, setArticles] = useState<Article[]>(articlesLocaux);
+  const [retours, setRetours] = useState<RetourClient[]>(retoursLocaux);
   const [chargement, setChargement] = useState(true);
 
   const recharger = useCallback(async () => {
+    const retoursDistants = fetch("/api/retours", { headers: { accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : { retours: [] }))
+      .then((d: { retours?: RetourClient[] }) => setRetours([...(Array.isArray(d.retours) ? d.retours : []), ...retoursLocaux]))
+      .catch(() => setRetours(retoursLocaux));
     try {
       const r = await fetch("/api/articles", { headers: { accept: "application/json" } });
       if (!r.ok) throw new Error(String(r.status));
@@ -32,13 +38,14 @@ export function FournisseurArticles({ children }: { children: ReactNode }) {
     } catch {
       setArticles(articlesLocaux); // repli : liste locale
     } finally {
+      await retoursDistants;
       setChargement(false);
     }
   }, []);
 
   useEffect(() => { void recharger(); }, [recharger]);
 
-  return <Contexte.Provider value={{ articles, chargement, recharger }}>{children}</Contexte.Provider>;
+  return <Contexte.Provider value={{ articles, retours, chargement, recharger }}>{children}</Contexte.Provider>;
 }
 
 export const useArticles = () => useContext(Contexte);

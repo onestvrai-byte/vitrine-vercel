@@ -57,17 +57,20 @@ export async function lire(pathname: string): Promise<{ stream: ReadableStream<U
   return null;
 }
 
+/* Dossiers de photos publiques : articles de la vitrine et retours clients */
+export const DOSSIERS_PHOTOS = ["articles/", "retours-photos/"];
+
 /* Retrouve le chemin interne d'une photo à partir de son adresse sur le site */
 export function cheminDepuisAdresse(adresse: string): string | null {
   try {
     if (adresse.startsWith("/api/photo?")) {
       const p = new URLSearchParams(adresse.split("?")[1]).get("p");
-      return p && p.startsWith("articles/") ? p : null;
+      return p && DOSSIERS_PHOTOS.some((d) => p.startsWith(d)) ? p : null;
     }
     const u = new URL(adresse);
     if (u.protocol !== "https:" || !u.hostname.endsWith(".blob.vercel-storage.com")) return null;
     const p = decodeURIComponent(u.pathname.replace(/^\//, ""));
-    return p.startsWith("articles/") ? p : null;
+    return DOSSIERS_PHOTOS.some((d) => p.startsWith(d)) ? p : null;
   } catch {
     return null;
   }

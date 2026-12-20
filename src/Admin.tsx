@@ -51,6 +51,7 @@ async function appelApi<T>(url: string, options?: RequestInit): Promise<T> {
 
 export default function Admin({ entete, pied }: { entete: ReactNode; pied: ReactNode }) {
   const [connecte, setConnecte] = useState<boolean | null>(null);
+  const [onglet, setOnglet] = useState<"article" | "retour">("article");
 
   useEffect(() => {
     appelApi<{ connecte: boolean }>("/api/session")
@@ -63,10 +64,24 @@ export default function Admin({ entete, pied }: { entete: ReactNode; pied: React
       {entete}
       <main className="page">
         <p className="surtitre">Espace admin</p>
-        <h1 className="grand-titre">Ajouter un article</h1>
+        <h1 className="grand-titre">{onglet === "article" ? "Ajouter un article" : "Ajouter un retour client"}</h1>
         {connecte === null && <p className="sous-titre">Chargement…</p>}
         {connecte === false && <Connexion onOk={() => setConnecte(true)} />}
-        {connecte && <Formulaire onDeconnexion={() => setConnecte(false)} />}
+        {connecte && (
+          <>
+            <div className="admin-onglets" role="tablist">
+              <button role="tab" aria-selected={onglet === "article"} className={onglet === "article" ? "actif" : ""} onClick={() => setOnglet("article")}>Article</button>
+              <button role="tab" aria-selected={onglet === "retour"} className={onglet === "retour" ? "actif" : ""} onClick={() => setOnglet("retour")}>Retour client</button>
+            </div>
+            {onglet === "article"
+              ? <Formulaire onDeconnexion={() => setConnecte(false)} />
+              : <FormulaireRetour onDeconnexion={() => setConnecte(false)} />}
+            <button className="bouton-secondaire pleine" onClick={async () => {
+              await fetch("/api/session", { method: "DELETE" }).catch(() => {});
+              setConnecte(false);
+            }}>Se déconnecter</button>
+          </>
+        )}
       </main>
       {pied}
     </>
@@ -197,10 +212,6 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
     }
   };
 
-  const deconnecter = async () => {
-    await fetch("/api/session", { method: "DELETE" }).catch(() => {});
-    onDeconnexion();
-  };
 
   const enLigne = articles.filter((a) => "creeLe" in a);
   const envoiEnCours = etat.type === "envoi";
@@ -323,8 +334,140 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
         </ul>
       </section>
 
-      <button className="bouton-secondaire pleine" onClick={deconnecter}>Se déconnecter</button>
       <p className="petit-gris">Contact affiché sur la vitrine : {boutique.whatsappAffiche}</p>
+    </>
+  );
+}
+
+
+/* ---------- Onglet « Retour client » ---------- */
+function FormulaireRetour({ onDeconnexion }: { onDeconnexion: () => void }) {
+  const { retours, recharger } = useArticles();
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [prenom, setPrenom] = useState("");
+  const [ville, setVille] = useState("");
+  const [texte, setTexte] = useState("");
+  const [accord, setAccord] = useState(false);
+  const [etat, setEtat] = useState<{ type: "" | "envoi" | "ok" | "erreur"; message: string }>({ type: "", message: "" });
+  const entree = useRef<HTMLInputElement>(null);
+
+  const ajouter = (liste: FileList | null) => {
+    if (!liste) return;
+    const nouvelles = Array.from(liste).filter((x) => x.type.startsWith("image/") || /\.(heic|heif)$/i.test(x.name))
+      .map((fichier) => ({ id: crypto.randomUUID(), fichier, apercu: URL.createObjectURL(fichier) }));
+    setPhotos((p) => [...p, ...nouvelles].slice(0, 10));
+    if (entree.current) entree.current.value = "";
+  };
+  const retirer = (i: number) => setPhotos((p) => { URL.revokeObjectURL(p[i].apercu); return p.filter((_, k) => k !== i); });
+
+  const pret = accord && (photos.length > 0 || texte.trim().length > 0);
+  const envoiEnCours = etat.type === "envoi";
+
+  const publier = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pret) return;
+    try {
+      const urls: string[] = [];
+      for (let i = 0; i < photos.length; i++) {
+        setEtat({ type: "envoi", message: `Envoi des photos… ${i + 1} / ${photos.length}` });
+        const blob = await preparerPhoto(photos[i].fichier);
+        const res = await appelApi<{ url: string }>("/api/upload?dossier=retours", {
+          method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob,
+        });
+        urls.push(res.url);
+      }
+      setEtat({ type: "envoi", message: "Publication…" });
+      await appelApi("/api/retours", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prenom, ville, texte, photos: urls, accordClient: accord }),
+      });
+      await recharger();
+      photos.forEach((p) => URL.revokeObjectURL(p.apercu));
+      setPhotos([]); setPrenom(""); setVille(""); setTexte(""); setAccord(false);
+      setEtat({ type: "ok", message: "Le retour client est en ligne." });
+      window.scrollTo(0, 0);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Publication impossible.";
+      if (/autoris/i.test(message)) onDeconnexion();
+      setEtat({ type: "erreur", message });
+    }
+  };
+
+  const supprimer = async (id?: string) => {
+    if (!id || !window.confirm("Retirer ce retour client ? Ses photos seront supprimées.")) return;
+    try {
+      await appelApi(`/api/retours?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      await recharger();
+    } catch (err) {
+      setEtat({ type: "erreur", message: err instanceof Error ? err.message : "Suppression impossible." });
+    }
+  };
+
+  const enLigne = retours.filter((r) => r.id);
+
+  return (
+    <>
+      {etat.type === "ok" && <div className="admin-ok">{etat.message} <a href="#/retours">Voir la page</a></div>}
+      {etat.type === "erreur" && <div className="admin-erreur bloc-msg">{etat.message}</div>}
+
+      <form className="admin-form" onSubmit={publier}>
+        <section className="bloc">
+          <h2 className="admin-etape">1. Photos <small>({photos.length}/10 · déballage, essayage, capture d'avis…)</small></h2>
+          <div className="admin-photos">
+            {photos.map((p, i) => (
+              <div key={p.id} className="admin-photo">
+                <img src={p.apercu} alt={`Photo ${i + 1}`} />
+                <div className="admin-photo-actions" style={{ justifyContent: "flex-end" }}>
+                  <button type="button" onClick={() => retirer(i)} aria-label="Retirer"><IconFermer size={16} /></button>
+                </div>
+              </div>
+            ))}
+            {photos.length < 10 && (
+              <button type="button" className="admin-ajout" onClick={() => entree.current?.click()}>
+                <span>+</span>Ajouter des photos
+              </button>
+            )}
+          </div>
+          <input ref={entree} type="file" accept="image/*" multiple hidden onChange={(e) => ajouter(e.target.files)} />
+        </section>
+
+        <section className="bloc">
+          <h2 className="admin-etape">2. Le retour <small>(tout est facultatif)</small></h2>
+          <div className="champ-ligne">
+            <label className="champ"><span>Prénom</span>
+              <input value={prenom} onChange={(e) => setPrenom(e.target.value)} maxLength={40} placeholder="Ex. Sarah" />
+            </label>
+            <label className="champ"><span>Ville</span>
+              <input value={ville} onChange={(e) => setVille(e.target.value)} maxLength={40} placeholder="Ex. Lyon" />
+            </label>
+          </div>
+          <label className="champ"><span>Message du client</span>
+            <textarea value={texte} onChange={(e) => setTexte(e.target.value)} maxLength={1000} rows={3}
+              placeholder="Recopiez son message, ex. « Reçu en 48 h, taille parfaite »" />
+          </label>
+          <label className="interrupteur">
+            <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
+            <span>Le client est d'accord pour que son retour soit publié <small>(obligatoire)</small></span>
+          </label>
+        </section>
+
+        <button className="bouton-principal" disabled={!pret || envoiEnCours}>{envoiEnCours ? etat.message : "Publier le retour"}</button>
+        {!pret && <p className="petit-gris">Il faut au moins une photo ou un message, et l'accord du client.</p>}
+      </form>
+
+      <section className="bloc">
+        <h2 className="admin-etape">Retours en ligne ({enLigne.length})</h2>
+        {enLigne.length === 0 && <p className="petit-gris gauche">Aucun retour publié pour l'instant.</p>}
+        <ul className="admin-liste">
+          {enLigne.map((r) => (
+            <li key={r.id}>
+              {r.photos?.[0] ? <img src={r.photos[0]} alt="" /> : <span className="admin-vignette-vide">“</span>}
+              <a href="#/retours"><strong>{r.texte || "Photos sans message"}</strong><span>{[r.prenom, r.ville, r.date].filter(Boolean).join(" · ")}</span></a>
+              <button type="button" onClick={() => supprimer(r.id)} aria-label="Retirer ce retour"><IconFermer size={18} /></button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
