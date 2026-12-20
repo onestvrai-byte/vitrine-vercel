@@ -4,6 +4,7 @@ import { boutique, categories, type Article } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import { rechercher, suggerer } from "./recherche";
 import { IconLoupe, IconFermer, IconWhatsApp } from "./icons";
+import { BoutonPhoto } from "./RecherchePhoto";
 
 const lienWa = (message: string) =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
@@ -61,6 +62,7 @@ export function BarreRecherche({ valeurInitiale = "", autoFocus = false, onSoume
             <IconFermer size={16} />
           </button>
         )}
+        <BoutonPhoto />
       </form>
 
       {afficherListe && (
@@ -133,6 +135,16 @@ export function PageRecherche({ q }: { q: string }) {
       </p>
 
       <BarreRecherche valeurInitiale={q} autoFocus={!q} />
+
+      {!q && (
+        <div className="bloc photo-encart">
+          <div>
+            <strong>Vous avez une photo ?</strong>
+            <span>Retrouvez les pièces qui lui ressemblent.</span>
+          </div>
+          <BoutonPhoto libelle="Par photo" />
+        </div>
+      )}
 
       {!q && (
         <div className="recherche-exemples">

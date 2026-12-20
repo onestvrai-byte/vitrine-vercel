@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { boutique, categories, type Article } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import Galerie from "./Galerie";
+import { calculerEmpreinte, type Empreinte } from "./empreinte";
 import { IconDroite, IconFermer, IconGauche } from "./icons";
 
 type Photo = { id: string; fichier: File; apercu: string };
@@ -159,6 +160,7 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
     if (!pret) return;
     try {
       const urls: string[] = [];
+      const empreintes: Empreinte[] = [];
       for (let i = 0; i < photos.length; i++) {
         setEtat({ type: "envoi", message: `Envoi des photos… ${i + 1} / ${photos.length}` });
         const blob = await preparerPhoto(photos[i].fichier);
@@ -166,11 +168,12 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
           method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob,
         });
         urls.push(res.url);
+        if (i < 4) { try { empreintes.push(await calculerEmpreinte(blob)); } catch { /* ignorée */ } }
       }
       setEtat({ type: "envoi", message: "Publication de la fiche…" });
       const { article } = await appelApi<{ article: Article }>("/api/articles", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...f, photos: urls }),
+        body: JSON.stringify({ ...f, photos: urls, ...(empreintes.length === Math.min(4, urls.length) ? { empreintes } : {}) }),
       });
       await recharger();
       photos.forEach((p) => URL.revokeObjectURL(p.apercu));

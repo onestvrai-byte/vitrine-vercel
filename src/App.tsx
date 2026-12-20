@@ -3,6 +3,7 @@ import { boutique, categories, retoursClients, type Article } from "../data/cata
 import { FournisseurArticles, useArticles } from "./donnees";
 import Admin from "./Admin";
 import { BarreRecherche, PageRecherche } from "./Recherche";
+import { PagePhoto } from "./RecherchePhoto";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
@@ -365,6 +366,15 @@ function Pages() {
       <>
         <EnTete avecRetour />
         <main className="page"><PageRecherche q={(params.get("q") ?? "").trim()} /></main>
+        <PiedDePage />
+      </>
+    );
+  }
+  if (section === "photo") {
+    return (
+      <>
+        <EnTete avecRetour />
+        <main className="page"><PagePhoto /></main>
         <PiedDePage />
       </>
     );

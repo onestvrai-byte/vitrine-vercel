@@ -3,6 +3,8 @@
    Les photos vont dans  public/images/  et se notent "/images/nom.jpg".
    ===================================================================== */
 
+import type { Empreinte } from "../src/empreinte";
+
 /* ---------- 1. Votre boutique et vos contacts ---------- */
 export const boutique = {
   nom: "@mmehermes1",
@@ -139,6 +141,7 @@ export type Article = {
   photos: string[];
   selectionWhatsApp?: boolean; // true = apparaît dans la tuile "Sélection WhatsApp"
   disponible?: boolean;        // false = affiche "Sur commande"
+  empreintes?: Empreinte[];    // calculées automatiquement par l'admin (recherche par photo) — ne pas remplir à la main
 };
 
 /* Petit raccourci : photos("produit-1", 9) => /images/produit-1-photo-1.jpg ... -9.jpg */

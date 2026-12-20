@@ -5,6 +5,7 @@ import { del, list } from "@vercel/blob";
 import { categories, type Article } from "../data/catalogue.js";
 import { estConnecte, json } from "./_auth.js";
 import { cheminDepuisAdresse, ecrire, lire, stockageConfigure } from "./_stockage.js";
+import { empreinteValide } from "../src/empreinte.js";
 
 const DOSSIER = "catalogue/";
 
@@ -88,6 +89,11 @@ export async function POST(request: Request): Promise<Response> {
   const photosValides = photos.filter((p) => cheminDepuisAdresse(p) !== null).slice(0, 20);
   if (photosValides.length === 0) return json({ erreur: "Ajoutez au moins une photo." }, 400);
 
+  // Empreintes visuelles (recherche par photo) des 4 premières photos, dans le même ordre
+  const attendu = Math.min(4, photosValides.length);
+  const empreintes = Array.isArray(c.empreintes) ? c.empreintes.slice(0, attendu) : [];
+  const empreintesValides = empreintes.length === attendu && empreintes.every(empreinteValide) ? empreintes : undefined;
+
   const id = `${slug(titre)}-${Date.now().toString(36)}`;
   const article: ArticleStocke = {
     id,
@@ -101,6 +107,7 @@ export async function POST(request: Request): Promise<Response> {
     photos: photosValides,
     selectionWhatsApp: c.selectionWhatsApp === true,
     disponible: c.disponible !== false,
+    ...(empreintesValides ? { empreintes: empreintesValides } : {}),
     creeLe: new Date().toISOString(),
   };
 
