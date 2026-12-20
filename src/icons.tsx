@@ -46,6 +46,9 @@ export const IconWhatsApp = ({ size = 22 }: P) => (
   </svg>
 );
 
+export const IconLoupe = ({ size }: P) => (
+  <svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+);
 export const IconMaison = ({ size }: P) => (
   <svg {...base(size)}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /></svg>
 );

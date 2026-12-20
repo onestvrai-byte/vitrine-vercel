@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { boutique, categories, retoursClients, type Article } from "../data/catalogue";
 import { FournisseurArticles, useArticles } from "./donnees";
 import Admin from "./Admin";
+import { BarreRecherche, PageRecherche } from "./Recherche";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
-  IconSnap, IconTikTok, IconWhatsApp, Eventail,
+  IconSnap, IconTikTok, IconWhatsApp, Eventail, IconLoupe,
 } from "./icons";
 
 /* ---------- Petit routeur par adresse (#/...) : chaque page a son lien partageable ---------- */
@@ -63,6 +64,9 @@ function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
         <button className="entete-retour" onClick={retour} aria-label="Retour"><IconRetour size={22} /></button>
       )}
       <Signature />
+      <a className="entete-loupe" href="#/recherche" aria-label="Rechercher">
+        <IconLoupe size={21} />
+      </a>
       <a className="entete-wa" href={lienWhatsApp(boutique.messageGeneral)} target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
         <IconWhatsApp size={22} />
       </a>
@@ -145,6 +149,8 @@ function Accueil() {
         <h1 className="grand-titre">Bienvenue</h1>
         <p className="sous-titre">{boutique.accroche}</p>
 
+        <BarreRecherche />
+
         <div className="grille">
           <Tuile sombre icone={<IconChaussure size={30} />} titre="Chaussures" sousTitre={desc("chaussures")} onClick={() => aller("/c/chaussures")} />
           <Tuile icone={<IconSac size={30} />} titre="Sacs" sousTitre={desc("sacs")} onClick={() => aller("/c/sacs")} />
@@ -200,11 +206,13 @@ function Filtres<T extends string>({ titre, options, valeur, onChange }: {
   );
 }
 
-function Catalogue({ categorieId }: { categorieId: string }) {
+function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId: string; marqueInitiale?: string; sousInitiale?: string }) {
   const [categorie, setCategorie] = useState<string | null>(categorieId);
-  const [marque, setMarque] = useState<string | null>(null);
-  const [sous, setSous] = useState<string | null>(null);
-  useEffect(() => { setCategorie(categorieId); setSous(null); setMarque(null); }, [categorieId]);
+  const [marque, setMarque] = useState<string | null>(marqueInitiale ?? null);
+  const [sous, setSous] = useState<string | null>(sousInitiale ?? null);
+  useEffect(() => {
+    setCategorie(categorieId); setSous(sousInitiale ?? null); setMarque(marqueInitiale ?? null);
+  }, [categorieId, marqueInitiale, sousInitiale]);
 
   const { articles, chargement } = useArticles();
   const cat = categories.find((c) => c.id === categorie);
@@ -348,9 +356,20 @@ function Selection() {
 
 function Pages() {
   const route = useRoute();
-  const [, section, param] = route.split("/");
+  const [chemin, requete = ""] = route.split("?");
+  const params = new URLSearchParams(requete);
+  const [, section, param] = chemin.split("/");
   if (section === "admin") return <Admin entete={<EnTete avecRetour />} pied={<PiedDePage />} />;
-  if (section === "c") return <Catalogue categorieId={param} />;
+  if (section === "recherche") {
+    return (
+      <>
+        <EnTete avecRetour />
+        <main className="page"><PageRecherche q={(params.get("q") ?? "").trim()} /></main>
+        <PiedDePage />
+      </>
+    );
+  }
+  if (section === "c") return <Catalogue categorieId={param} marqueInitiale={params.get("marque") ?? undefined} sousInitiale={params.get("sous") ?? undefined} />;
   if (section === "a") return <Fiche id={param} />;
   if (section === "retours") return <Retours />;
   if (section === "selection") return <Selection />;
