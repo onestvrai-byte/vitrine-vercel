@@ -91,6 +91,11 @@ export const categories: Categorie[] = [
       { id: "baskets", nom: "Baskets", couleur: "#c4704f" },
       { id: "claquettes", nom: "Claquettes", couleur: "#d9a55b" },
       { id: "bottes", nom: "Bottes", couleur: "#8a5a3c" },
+      { id: "mocassins", nom: "Mocassins", couleur: "#9c8a6e" },
+      { id: "sandales", nom: "Sandales", couleur: "#e0b46a" },
+      { id: "escarpins", nom: "Escarpins", couleur: "#7a2f3a" },
+      { id: "mules", nom: "Mules", couleur: "#b8977a" },
+      { id: "talons", nom: "Talons", couleur: "#5e4a63" },
     ],
   },
   {
@@ -150,7 +155,7 @@ const photos = (prefixe: string, nombre: number) =>
     titre: "Titre de l'article",
     marque: "",                            // facultatif : un nom de marquesSacs ou marquesChaussures
     categorie: "chaussures",               // "chaussures", "sacs", "pret-a-porter" ou "autres"
-    sousCategorie: "baskets",              // facultatif : "baskets", "claquettes", "bottes"...
+    sousCategorie: "baskets",              // facultatif : "baskets", "claquettes", "bottes", "mocassins", "sandales", "escarpins", "mules", "talons"
     prix: "",                              // ex. "180 €" — vide = "Prix sur demande"
     description: "Matière, taille, état…",
     photos: photos("article-1", 4),        // public/images/article-1-photo-1.jpg à -4.jpg
