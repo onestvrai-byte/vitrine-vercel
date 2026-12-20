@@ -29,10 +29,24 @@ const messageArticle = (a: Article) => boutique.messageArticle.replace("{article
 
 /* ---------- Gabarit commun ---------- */
 /* Signature en haut à gauche : emblème éventail, filet caramel, pseudo + slogan */
+/* Moment du dernier appui sur l'emblème : permet à la page suivante
+   de poursuivre la rotation commencée sur la page précédente. */
+let dernierTour = 0;
+const DUREE_TOUR = 900; // ms, à garder identique à l'animation CSS
+
 function Signature() {
+  // un nouveau numéro relance l'animation à chaque appui
+  const [tour, setTour] = useState(() => (Date.now() - dernierTour < DUREE_TOUR ? 1 : 0));
+
+  const appuyer = () => {
+    dernierTour = Date.now();
+    setTour((t) => t + 1);
+    aller("/");
+  };
+
   return (
-    <button className="signature" onClick={() => aller("/")} aria-label={`${boutique.pseudo}, accueil`}>
-      <span className="sig-embleme"><Eventail /></span>
+    <button className="signature" onClick={appuyer} aria-label={`${boutique.pseudo}, accueil`}>
+      <span key={tour} className={"sig-embleme" + (tour > 0 ? " tourne" : "")}><Eventail /></span>
       <span className="sig-filet" aria-hidden="true" />
       <span className="sig-texte">
         <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>

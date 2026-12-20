@@ -42,8 +42,14 @@ img { display: block; max-width: 100%; }
 /* Signature : emblème éventail | pseudo en capitales espacées / slogan en italique */
 .signature { display: flex; align-items: center; gap: 12px; min-width: 0; color: #fbf6ef; }
 .sig-embleme { display: grid; place-items: center; flex: none; line-height: 0; }
-.signature:active .sig-embleme svg { transform: rotate(20deg); }
-.sig-embleme svg { transition: transform .4s ease; }
+/* Rotation de l'emblème à l'appui : un tour complet, départ vif puis ralenti élégant */
+.sig-embleme.tourne svg { animation: eventail-tour 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes eventail-tour {
+  0%   { transform: rotate(0deg) scale(1); }
+  35%  { transform: rotate(200deg) scale(1.12); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .sig-embleme.tourne svg { animation: none; } }
 .sig-filet { width: 1px; height: 30px; background: linear-gradient(to bottom, transparent, var(--or), transparent); flex: none; }
 .sig-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
 .sig-pseudo { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: #fbf6ef; white-space: nowrap; }
