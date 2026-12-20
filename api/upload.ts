@@ -1,31 +1,34 @@
-/* POST /api/upload — délivre au navigateur un jeton d'envoi à usage limité
-   pour déposer une photo directement dans Vercel Blob (admin uniquement).
-   Le jeton secret BLOB_READ_WRITE_TOKEN reste côté serveur. */
-import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+/* POST /api/upload — reçoit une photo (déjà réduite par le téléphone) et la range
+   dans Vercel Blob (admin uniquement). Fonctionne avec la connexion automatique
+   de Vercel (BLOB_STORE_ID) comme avec BLOB_READ_WRITE_TOKEN : aucun identifiant
+   de stockage n'est jamais envoyé au navigateur. */
+import { put } from "@vercel/blob";
 import { estConnecte, json } from "./_auth.js";
 
+const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const TAILLE_MAX = 4 * 1024 * 1024; // limite d'une requête Vercel : ~4,5 Mo
+
 export async function POST(request: Request): Promise<Response> {
-  let corps: HandleUploadBody;
-  try { corps = (await request.json()) as HandleUploadBody; } catch { return json({ erreur: "Données invalides." }, 400); }
+  if (!estConnecte(request)) return json({ erreur: "Non autorisé." }, 401);
+
+  const type = (request.headers.get("content-type") ?? "").split(";")[0].trim();
+  const extension = TYPES[type];
+  if (!extension) return json({ erreur: "Format de photo non accepté (JPEG, PNG ou WebP)." }, 415);
+
+  const contenu = await request.arrayBuffer();
+  if (contenu.byteLength === 0) return json({ erreur: "Photo vide." }, 400);
+  if (contenu.byteLength > TAILLE_MAX) return json({ erreur: "Photo trop lourde (4 Mo maximum)." }, 413);
 
   try {
-    const reponse = await handleUpload({
-      body: corps,
-      request,
-      onBeforeGenerateToken: async (pathname) => {
-        if (!estConnecte(request)) throw new Error("Non autorisé.");
-        if (!pathname.startsWith("articles/")) throw new Error("Emplacement refusé.");
-        return {
-          allowedContentTypes: ["image/jpeg", "image/png", "image/webp"],
-          maximumSizeInBytes: 15 * 1024 * 1024,
-          addRandomSuffix: true,
-          cacheControlMaxAge: 60 * 60 * 24 * 365,
-        };
-      },
+    const blob = await put(`articles/photo.${extension}`, contenu, {
+      access: "public",
+      contentType: type,
+      addRandomSuffix: true,
+      cacheControlMaxAge: 60 * 60 * 24 * 365,
     });
-    return json(reponse);
+    return json({ url: blob.url }, 201);
   } catch (e) {
-    const message = e instanceof Error ? e.message : "Envoi refusé.";
-    return json({ erreur: message }, message === "Non autorisé." ? 401 : 400);
+    const message = e instanceof Error ? e.message : "";
+    return json({ erreur: `Le stockage a refusé la photo. ${message}`.trim() }, 502);
   }
 }

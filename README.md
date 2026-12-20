@@ -17,14 +17,14 @@ Une fois le site en ligne, ouvrez **`https://votre-site.vercel.app/#/admin`** su
 
 ### Mise en place (une seule fois, sur vercel.com)
 
-1. **Stockage des photos et des fiches** : dans votre projet Vercel, onglet **Storage** → **Create** → **Blob** → accès **Public** → **Connect** au projet. Vercel crée automatiquement la variable `BLOB_READ_WRITE_TOKEN`.
+1. **Stockage des photos et des fiches** : dans votre projet Vercel, onglet **Storage** → **Create** → **Blob** → accès **Public** → **Connect** au projet. Vercel crée automatiquement les variables du stockage (`BLOB_STORE_ID`, ou `BLOB_READ_WRITE_TOKEN` selon la version) : n'y touchez pas.
 2. **Variables d'environnement** : onglet **Settings** → **Environment Variables**, ajoutez :
 
 | Nom | Valeur |
 | --- | --- |
 | `ADMIN_PASSWORD` | votre mot de passe admin (long, unique, jamais partagé) |
 | `ADMIN_SECRET` | une longue chaîne aléatoire d'au moins 32 caractères (sert à signer la session) |
-| `BLOB_READ_WRITE_TOKEN` | créée automatiquement à l'étape 1 |
+| `BLOB_STORE_ID` (ou `BLOB_READ_WRITE_TOKEN`) | créée automatiquement à l'étape 1 |
 
 3. **Redéployez** une fois (onglet **Deployments** → **Redeploy**) pour que les variables soient prises en compte.
 

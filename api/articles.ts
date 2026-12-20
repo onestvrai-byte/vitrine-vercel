@@ -36,7 +36,7 @@ async function lireTous(): Promise<{ article: ArticleStocke; url: string }[]> {
 
 /* GET /api/articles -> liste publique */
 export async function GET(): Promise<Response> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
     return json({ articles: [], source: "non-configure" }, 200, { "cache-control": "no-store" });
   }
   try {
@@ -86,7 +86,7 @@ export async function POST(request: Request): Promise<Response> {
   const photosValides = photos.filter((p) => {
     try {
       const u = new URL(p);
-      return u.protocol === "https:" && u.hostname.endsWith(".public.blob.vercel-storage.com") && u.pathname.startsWith("/articles/");
+      return u.protocol === "https:" && u.hostname.endsWith(".blob.vercel-storage.com") && u.pathname.startsWith("/articles/");
     } catch { return false; }
   }).slice(0, 20);
   if (photosValides.length === 0) return json({ erreur: "Ajoutez au moins une photo." }, 400);

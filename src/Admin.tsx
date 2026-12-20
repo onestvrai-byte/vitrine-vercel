@@ -1,7 +1,6 @@
 /* Espace admin (adresse : /#/admin) — ajout d'articles depuis le téléphone.
    La connexion est vérifiée côté serveur (cookie signé). Aucun secret n'est présent dans ce fichier. */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { upload } from "@vercel/blob/client";
 import { boutique, categories, type Article } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import Galerie from "./Galerie";
@@ -30,7 +29,12 @@ async function preparerPhoto(fichier: File): Promise<Blob> {
     canvas.width = Math.round(image.width * echelle);
     canvas.height = Math.round(image.height * echelle);
     canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.86));
+    let qualite = 0.86;
+    let blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", qualite));
+    while (blob && blob.size > 3.5 * 1024 * 1024 && qualite > 0.5) {
+      qualite -= 0.12;
+      blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", qualite));
+    }
     return blob ?? fichier;
   } catch {
     return fichier;
@@ -158,8 +162,8 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
       for (let i = 0; i < photos.length; i++) {
         setEtat({ type: "envoi", message: `Envoi des photos… ${i + 1} / ${photos.length}` });
         const blob = await preparerPhoto(photos[i].fichier);
-        const res = await upload(`articles/${Date.now()}-${i + 1}.jpg`, blob, {
-          access: "public", handleUploadUrl: "/api/upload", contentType: "image/jpeg",
+        const res = await appelApi<{ url: string }>("/api/upload", {
+          method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob,
         });
         urls.push(res.url);
       }
