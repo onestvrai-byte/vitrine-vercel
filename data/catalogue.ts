@@ -110,19 +110,19 @@ export const categories: Categorie[] = [
     ],
   },
   {
-    id: "pret-a-porter",
-    nom: "Prêt-à-porter",
-    description: "Vestes, mailles, robes",
-    sousCategories: [
-      // { id: "vestes", nom: "Vestes", couleur: "#7d8b6a" },
-    ],
-  },
-  {
     id: "autres",
     nom: "Autres",
     description: "Vaisselle, décoration, literie",
     sousCategories: [
       // { id: "vaisselle", nom: "Vaisselle", couleur: "#b5835a" },
+    ],
+  },
+  {
+    id: "pret-a-porter",
+    nom: "Prêt-à-porter",
+    description: "Vestes, mailles, robes",
+    sousCategories: [
+      // { id: "vestes", nom: "Vestes", couleur: "#7d8b6a" },
     ],
   },
 ];

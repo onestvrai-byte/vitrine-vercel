@@ -160,8 +160,8 @@ function Accueil() {
               ? `${retoursClients.length} retour${retoursClients.length > 1 ? "s" : ""} : tailles, qualité, déballages en boîte et dustbag`
               : "Tailles, qualité, déballages en boîte et dustbag"}
             onClick={() => aller("/retours")} />
-          <Tuile icone={<IconCintre size={30} />} titre="Prêt-à-porter" sousTitre={desc("pret-a-porter")} onClick={() => aller("/c/pret-a-porter")} />
           <Tuile icone={<IconMaison size={30} />} titre="Autres" sousTitre={desc("autres")} onClick={() => aller("/c/autres")} />
+          <Tuile icone={<IconCintre size={30} />} titre="Prêt-à-porter" sousTitre={desc("pret-a-porter")} onClick={() => aller("/c/pret-a-porter")} />
           <Tuile large icone={<IconBulle size={30} />} titre="Sélection WhatsApp" sousTitre={nbSelection ? `${nbSelection} article${nbSelection > 1 ? "s" : ""} du moment, envoyés en priorité` : "Les nouveautés, envoyées en priorité"} onClick={() => aller("/selection")} />
         </div>
 
