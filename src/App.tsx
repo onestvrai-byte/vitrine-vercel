@@ -68,7 +68,7 @@ function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
       <a className="entete-loupe" href="#/recherche" aria-label="Rechercher">
         <IconLoupe size={21} />
       </a>
-      <a className="entete-wa" href={lienWhatsApp(boutique.messageGeneral)} target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
+      <a className="entete-wa" href={`https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
         <IconWhatsApp size={22} />
       </a>
     </header>
