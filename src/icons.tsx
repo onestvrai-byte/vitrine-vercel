@@ -52,6 +52,9 @@ export const IconLoupe = ({ size }: P) => (
 export const IconAppareil = ({ size }: P) => (
   <svg {...base(size)}><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" /><circle cx="12" cy="13.2" r="3.6" /></svg>
 );
+export const IconCrayon = ({ size }: P) => (
+  <svg {...base(size)}><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" /><path d="M14.5 6.5l3 3" /></svg>
+);
 export const IconMaison = ({ size }: P) => (
   <svg {...base(size)}><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /></svg>
 );

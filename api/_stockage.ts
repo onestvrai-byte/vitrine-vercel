@@ -39,11 +39,11 @@ export async function ecrire(
 }
 
 /* Lit un fichier du stockage (quel que soit le mode) */
-export async function lire(pathname: string): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string } | null> {
+export async function lire(pathname: string, frais = false): Promise<{ stream: ReadableStream<Uint8Array>; contentType: string } | null> {
   const essais: Acces[] = modeConnu ? [modeConnu, modeConnu === "public" ? "private" : "public"] : ["private", "public"];
   for (const acces of essais) {
     try {
-      const r = await get(pathname, { access: acces });
+      const r = await get(pathname, { access: acces, ...(frais ? { useCache: false } : {}) });
       if (r && r.statusCode === 200) {
         modeConnu = acces;
         return { stream: r.stream, contentType: r.blob.contentType };

@@ -305,3 +305,11 @@ button.bouton-wa { border: 0; cursor: pointer; }
 .admin-onglets button { min-height: 44px; border-radius: 11px; text-align: center; font-weight: 600; color: var(--gris); }
 .admin-onglets button.actif { background: var(--carte); color: var(--texte); box-shadow: 0 1px 4px rgba(70,45,25,0.12); }
 .admin-vignette-vide { width: 52px; height: 52px; border-radius: 10px; background: #f1e6d8; display: grid; place-items: center; font-family: var(--serif); font-size: 1.8rem; color: var(--accent); flex: none; }
+
+.admin-edition { display: flex; align-items: center; gap: 10px; background: #fbf0e2; border: 1px solid #e6cba8; color: var(--texte); border-radius: 14px; padding: 10px 12px; margin-bottom: 16px; font-size: 0.92rem; }
+.admin-edition svg { color: var(--accent); flex: none; }
+.admin-edition span { flex: 1; min-width: 0; }
+.admin-edition button { flex: none; font-weight: 600; color: var(--accent); padding: 6px 8px; }
+.admin-liste button.admin-modifier { width: auto; height: 38px; padding: 0 12px; border-radius: 999px; gap: 6px; display: inline-flex; align-items: center; color: var(--texte); font-size: 0.85rem; font-weight: 600; }
+.admin-liste li.en-cours { background: #fbf0e2; border-radius: 12px; margin: -4px -6px; padding: 4px 6px; }
+.admin-retirer { margin: 22px auto 0; display: block; text-align: center; color: #a3372a; font-size: 0.88rem; text-decoration: underline; text-underline-offset: 3px; padding: 8px; }

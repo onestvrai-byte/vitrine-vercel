@@ -5,9 +5,11 @@ import { boutique, categories, type Article } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import Galerie from "./Galerie";
 import { calculerEmpreinte, type Empreinte } from "./empreinte";
-import { IconDroite, IconFermer, IconGauche } from "./icons";
+import { IconCrayon, IconDroite, IconFermer, IconGauche } from "./icons";
 
-type Photo = { id: string; fichier: File; apercu: string };
+/* Photo du formulaire : soit déjà en ligne (url), soit nouvelle (fichier choisi sur le téléphone) */
+type Photo = { id: string; apercu: string; fichier?: File; url?: string };
+const liberer = (p: Photo) => { if (p.fichier) URL.revokeObjectURL(p.apercu); };
 
 const vide = {
   categorie: categories[0]?.id ?? "",
@@ -52,6 +54,7 @@ async function appelApi<T>(url: string, options?: RequestInit): Promise<T> {
 export default function Admin({ entete, pied }: { entete: ReactNode; pied: ReactNode }) {
   const [connecte, setConnecte] = useState<boolean | null>(null);
   const [onglet, setOnglet] = useState<"article" | "retour">("article");
+  const [enEdition, setEnEdition] = useState(false);
 
   useEffect(() => {
     appelApi<{ connecte: boolean }>("/api/session")
@@ -64,7 +67,7 @@ export default function Admin({ entete, pied }: { entete: ReactNode; pied: React
       {entete}
       <main className="page">
         <p className="surtitre">Espace admin</p>
-        <h1 className="grand-titre">{onglet === "article" ? "Ajouter un article" : "Ajouter un retour client"}</h1>
+        <h1 className="grand-titre">{onglet === "retour" ? "Ajouter un retour client" : enEdition ? "Modifier un article" : "Ajouter un article"}</h1>
         {connecte === null && <p className="sous-titre">Chargement…</p>}
         {connecte === false && <Connexion onOk={() => setConnecte(true)} />}
         {connecte && (
@@ -74,7 +77,7 @@ export default function Admin({ entete, pied }: { entete: ReactNode; pied: React
               <button role="tab" aria-selected={onglet === "retour"} className={onglet === "retour" ? "actif" : ""} onClick={() => setOnglet("retour")}>Retour client</button>
             </div>
             {onglet === "article"
-              ? <Formulaire onDeconnexion={() => setConnecte(false)} />
+              ? <Formulaire onDeconnexion={() => setConnecte(false)} onEdition={setEnEdition} />
               : <FormulaireRetour onDeconnexion={() => setConnecte(false)} />}
             <button className="bouton-secondaire pleine" onClick={async () => {
               await fetch("/api/session", { method: "DELETE" }).catch(() => {});
@@ -138,9 +141,10 @@ function Puces({ options, valeur, onChange, aucun }: {
   );
 }
 
-function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
+function Formulaire({ onDeconnexion, onEdition }: { onDeconnexion: () => void; onEdition: (oui: boolean) => void }) {
   const { articles, recharger } = useArticles();
   const [f, setF] = useState(vide);
+  const [edition, setEdition] = useState<Article | null>(null);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [apercu, setApercu] = useState(false);
   const [etat, setEtat] = useState<{ type: "" | "envoi" | "ok" | "erreur"; message: string; lien?: string }>({ type: "", message: "" });
@@ -149,7 +153,28 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
   const cat = categories.find((c) => c.id === f.categorie);
   const maj = (champ: Partial<typeof vide>) => setF((v) => ({ ...v, ...champ }));
 
-  useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.apercu)), []); // nettoyage à la sortie
+  useEffect(() => () => photos.forEach(liberer), []); // nettoyage à la sortie
+  useEffect(() => onEdition(edition !== null), [edition, onEdition]);
+
+  /* Ouvre un article publié dans le formulaire */
+  const modifier = (a: Article) => {
+    photos.forEach(liberer);
+    setEdition(a);
+    setF({
+      categorie: a.categorie, sousCategorie: a.sousCategorie ?? "", marque: a.marque ?? "",
+      titre: a.titre, reference: a.reference, prix: a.prix ?? "", description: a.description ?? "",
+      disponible: a.disponible !== false, selectionWhatsApp: a.selectionWhatsApp === true,
+    });
+    setPhotos(a.photos.map((url) => ({ id: crypto.randomUUID(), apercu: url, url })));
+    setApercu(false);
+    setEtat({ type: "", message: "" });
+    window.scrollTo(0, 0);
+  };
+
+  const reinitialiser = (categorie = f.categorie) => {
+    photos.forEach(liberer);
+    setPhotos([]); setF({ ...vide, categorie }); setApercu(false); setEdition(null);
+  };
 
   const ajouterPhotos = (liste: FileList | null) => {
     if (!liste) return;
@@ -162,7 +187,7 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
     const j = i + d; if (j < 0 || j >= p.length) return p;
     const copie = [...p]; [copie[i], copie[j]] = [copie[j], copie[i]]; return copie;
   });
-  const retirer = (i: number) => setPhotos((p) => { URL.revokeObjectURL(p[i].apercu); return p.filter((_, k) => k !== i); });
+  const retirer = (i: number) => setPhotos((p) => { liberer(p[i]); return p.filter((_, k) => k !== i); });
 
   const pret = f.titre.trim().length > 0 && photos.length > 0 && !!cat;
   const articleApercu: Article = useMemo(() => ({
@@ -175,25 +200,33 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
     if (!pret) return;
     try {
       const urls: string[] = [];
-      const empreintes: Empreinte[] = [];
+      const empreintesParPhoto: Record<string, Empreinte> = {};
+      const nouvelles = photos.filter((p) => !p.url).length;
+      let n = 0;
       for (let i = 0; i < photos.length; i++) {
-        setEtat({ type: "envoi", message: `Envoi des photos… ${i + 1} / ${photos.length}` });
-        const blob = await preparerPhoto(photos[i].fichier);
+        const p = photos[i];
+        if (p.url) { urls.push(p.url); continue; } // photo déjà en ligne : conservée telle quelle
+        n++;
+        setEtat({ type: "envoi", message: `Envoi des photos… ${n} / ${nouvelles}` });
+        const blob = await preparerPhoto(p.fichier!);
         const res = await appelApi<{ url: string }>("/api/upload", {
           method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob,
         });
         urls.push(res.url);
-        if (i < 4) { try { empreintes.push(await calculerEmpreinte(blob)); } catch { /* ignorée */ } }
+        if (i < 4) { try { empreintesParPhoto[res.url] = await calculerEmpreinte(blob); } catch { /* ignorée */ } }
       }
-      setEtat({ type: "envoi", message: "Publication de la fiche…" });
-      const { article } = await appelApi<{ article: Article }>("/api/articles", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...f, photos: urls, ...(empreintes.length === Math.min(4, urls.length) ? { empreintes } : {}) }),
-      });
+      setEtat({ type: "envoi", message: edition ? "Enregistrement…" : "Publication de la fiche…" });
+      const { article } = await appelApi<{ article: Article }>(
+        edition ? `/api/articles?id=${encodeURIComponent(edition.id)}` : "/api/articles",
+        {
+          method: edition ? "PUT" : "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...f, photos: urls, empreintesParPhoto }),
+        }
+      );
       await recharger();
-      photos.forEach((p) => URL.revokeObjectURL(p.apercu));
-      setPhotos([]); setF({ ...vide, categorie: f.categorie }); setApercu(false);
-      setEtat({ type: "ok", message: `« ${article.titre} » est en ligne.`, lien: `#/a/${article.id}` });
+      const etaitEdition = edition !== null;
+      reinitialiser();
+      setEtat({ type: "ok", message: etaitEdition ? `« ${article.titre} » a été mis à jour.` : `« ${article.titre} » est en ligne.`, lien: `#/a/${article.id}` });
       window.scrollTo(0, 0);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Publication impossible.";
@@ -203,10 +236,13 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
   };
 
   const supprimer = async (a: Article) => {
-    if (!window.confirm(`Retirer « ${a.titre} » de la vitrine ? Ses photos seront supprimées.`)) return;
+    if (!window.confirm(`Retirer définitivement « ${a.titre} » de la vitrine ?\n\nSes photos seront supprimées. Cette action ne peut pas être annulée.`)) return;
     try {
       await appelApi(`/api/articles?id=${encodeURIComponent(a.id)}`, { method: "DELETE" });
       await recharger();
+      reinitialiser();
+      setEtat({ type: "ok", message: `« ${a.titre} » a été retiré de la vitrine.` });
+      window.scrollTo(0, 0);
     } catch (err) {
       setEtat({ type: "erreur", message: err instanceof Error ? err.message : "Suppression impossible." });
     }
@@ -223,6 +259,14 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
       )}
       {etat.type === "erreur" && <div className="admin-erreur bloc-msg">{etat.message}</div>}
 
+      {edition && (
+        <div className="admin-edition">
+          <IconCrayon size={18} />
+          <span>Modification de <strong>« {edition.titre} »</strong></span>
+          <button type="button" onClick={() => { reinitialiser(); setEtat({ type: "", message: "" }); }}>Annuler</button>
+        </div>
+      )}
+
       {apercu ? (
         <section>
           <p className="sous-titre">Aperçu de la fiche telle qu'elle apparaîtra :</p>
@@ -238,8 +282,8 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
             {f.description && <p className="fiche-desc">{f.description}</p>}
           </div>
           <div className="admin-actions">
-            <button className="bouton-secondaire" onClick={() => setApercu(false)} disabled={envoiEnCours}>Modifier</button>
-            <button className="bouton-principal" onClick={publier} disabled={envoiEnCours}>{envoiEnCours ? etat.message : "Publier"}</button>
+            <button className="bouton-secondaire" onClick={() => setApercu(false)} disabled={envoiEnCours}>Corriger</button>
+            <button className="bouton-principal" onClick={publier} disabled={envoiEnCours}>{envoiEnCours ? etat.message : edition ? "Enregistrer" : "Publier"}</button>
           </div>
         </section>
       ) : (
@@ -315,8 +359,13 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
             </label>
           </section>
 
-          <button className="bouton-principal" disabled={!pret}>Voir l'aperçu</button>
+          <button className="bouton-principal" disabled={!pret}>{edition ? "Voir l'aperçu des modifications" : "Voir l'aperçu"}</button>
           {!pret && <p className="petit-gris">Il faut au moins un titre et une photo.</p>}
+          {edition && (
+            <button type="button" className="admin-retirer" onClick={() => supprimer(edition)}>
+              Retirer cet article de la vitrine
+            </button>
+          )}
         </form>
       )}
 
@@ -325,10 +374,12 @@ function Formulaire({ onDeconnexion }: { onDeconnexion: () => void }) {
         {enLigne.length === 0 && <p className="petit-gris gauche">Aucun article publié pour l'instant.</p>}
         <ul className="admin-liste">
           {enLigne.map((a) => (
-            <li key={a.id}>
+            <li key={a.id} className={edition?.id === a.id ? "en-cours" : ""}>
               <img src={a.photos[0]} alt="" />
               <a href={`#/a/${a.id}`}><strong>{a.titre}</strong><span>{[a.marque, categories.find((c) => c.id === a.categorie)?.nom].filter(Boolean).join(" · ")}</span></a>
-              <button type="button" onClick={() => supprimer(a)} aria-label={`Retirer ${a.titre}`}><IconFermer size={18} /></button>
+              <button type="button" className="admin-modifier" onClick={() => modifier(a)} aria-label={`Modifier ${a.titre}`}>
+                <IconCrayon size={16} /> Modifier
+              </button>
             </li>
           ))}
         </ul>
@@ -358,7 +409,7 @@ function FormulaireRetour({ onDeconnexion }: { onDeconnexion: () => void }) {
     setPhotos((p) => [...p, ...nouvelles].slice(0, 10));
     if (entree.current) entree.current.value = "";
   };
-  const retirer = (i: number) => setPhotos((p) => { URL.revokeObjectURL(p[i].apercu); return p.filter((_, k) => k !== i); });
+  const retirer = (i: number) => setPhotos((p) => { liberer(p[i]); return p.filter((_, k) => k !== i); });
 
   const pret = accord && (photos.length > 0 || texte.trim().length > 0);
   const envoiEnCours = etat.type === "envoi";
@@ -370,7 +421,7 @@ function FormulaireRetour({ onDeconnexion }: { onDeconnexion: () => void }) {
       const urls: string[] = [];
       for (let i = 0; i < photos.length; i++) {
         setEtat({ type: "envoi", message: `Envoi des photos… ${i + 1} / ${photos.length}` });
-        const blob = await preparerPhoto(photos[i].fichier);
+        const blob = await preparerPhoto(photos[i].fichier!);
         const res = await appelApi<{ url: string }>("/api/upload?dossier=retours", {
           method: "POST", headers: { "content-type": blob.type || "image/jpeg" }, body: blob,
         });
