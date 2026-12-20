@@ -1,0 +1,352 @@
+import { useEffect, useMemo, useState } from "react";
+import { boutique, categories, retoursClients, type Article } from "../data/catalogue";
+import { FournisseurArticles, useArticles } from "./donnees";
+import Admin from "./Admin";
+import Galerie from "./Galerie";
+import {
+  IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
+  IconSnap, IconTikTok, IconWhatsApp, Eventail,
+} from "./icons";
+
+/* ---------- Petit routeur par adresse (#/...) : chaque page a son lien partageable ---------- */
+function useRoute() {
+  const lire = () => window.location.hash.replace(/^#/, "") || "/";
+  const [route, setRoute] = useState(lire);
+  useEffect(() => {
+    const maj = () => { setRoute(lire()); window.scrollTo(0, 0); };
+    window.addEventListener("hashchange", maj);
+    return () => window.removeEventListener("hashchange", maj);
+  }, []);
+  return route;
+}
+const aller = (chemin: string) => { window.location.hash = chemin; };
+const retour = () => (window.history.length > 1 ? window.history.back() : aller("/"));
+
+export function lienWhatsApp(message: string) {
+  return `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+}
+const messageArticle = (a: Article) => boutique.messageArticle.replace("{article}", `${a.titre} (réf. ${a.reference})`);
+
+/* ---------- Gabarit commun ---------- */
+/* Signature en haut à gauche : emblème éventail, filet caramel, pseudo + slogan */
+function Signature() {
+  return (
+    <button className="signature" onClick={() => aller("/")} aria-label={`${boutique.pseudo}, accueil`}>
+      <span className="sig-embleme"><Eventail /></span>
+      <span className="sig-filet" aria-hidden="true" />
+      <span className="sig-texte">
+        <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>
+        <span className="sig-slogan">{boutique.slogan}</span>
+      </span>
+    </button>
+  );
+}
+
+function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
+  return (
+    <header className={"entete" + (avecRetour ? " avec-retour" : "")}>
+      {avecRetour && (
+        <button className="entete-retour" onClick={retour} aria-label="Retour"><IconRetour size={22} /></button>
+      )}
+      <Signature />
+      <a className="entete-wa" href={lienWhatsApp(boutique.messageGeneral)} target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
+        <IconWhatsApp size={22} />
+      </a>
+    </header>
+  );
+}
+
+function PiedDePage() {
+  return (
+    <footer className="pied">
+      <span className="pied-slogan">{boutique.slogan}</span>
+      <span>
+        {boutique.pseudo.toUpperCase()}
+        {" · "}
+        <a href={lienWhatsApp(boutique.messageGeneral)} target="_blank" rel="noopener">WhatsApp {boutique.whatsappAffiche}</a>
+      </span>
+      <span className="pied-mention">Curation indépendante, sans lien avec les maisons citées.</span>
+    </footer>
+  );
+}
+
+function Tuile(props: {
+  icone?: React.ReactNode; titre: string; sousTitre?: string; sombre?: boolean; large?: boolean; avis?: boolean;
+  couleur?: string; onClick?: () => void; href?: string; badge?: string;
+}) {
+  const contenu = (
+    <>
+      {props.couleur && <span className="tuile-trait" style={{ background: props.couleur }} />}
+      {props.icone && <span className="tuile-icone">{props.icone}</span>}
+      {props.badge && <span className="tuile-badge">{props.badge}</span>}
+      <span className="tuile-titre">{props.titre}</span>
+      {props.sousTitre && <span className="tuile-sous">{props.sousTitre}</span>}
+    </>
+  );
+  const cls = "tuile" + (props.sombre ? " sombre" : "") + (props.large ? " large" : "") + (props.avis ? " avis" : "");
+  return props.href ? (
+    <a className={cls} href={props.href} target="_blank" rel="noopener">{contenu}</a>
+  ) : (
+    <button className={cls} onClick={props.onClick}>{contenu}</button>
+  );
+}
+
+function BoutonWhatsApp({ message, libelle }: { message: string; libelle: string }) {
+  return (
+    <a className="bouton-wa" href={lienWhatsApp(message)} target="_blank" rel="noopener">
+      <IconWhatsApp /> {libelle}
+    </a>
+  );
+}
+
+function CarteArticle({ a }: { a: Article }) {
+  const cat = categories.find((c) => c.id === a.categorie);
+  const sous = cat?.sousCategories.find((s) => s.id === a.sousCategorie);
+  return (
+    <button className="carte" onClick={() => aller(`/a/${a.id}`)}>
+      <span className="carte-photo">
+        <img src={a.photos[0]} alt={a.titre} loading="lazy" />
+        <span className="carte-nb">{a.photos.length} photos</span>
+      </span>
+      <span className="carte-infos">
+        {sous && <span className="tuile-trait petit" style={{ background: sous.couleur }} />}
+        <span className="carte-marque">{[a.marque, sous?.nom ?? cat?.nom].filter(Boolean).join(" · ")}</span>
+        <span className="carte-titre">{a.titre}</span>
+        <span className="carte-prix">{a.prix || "Prix sur demande"}</span>
+      </span>
+    </button>
+  );
+}
+
+/* ---------- Pages ---------- */
+function Accueil() {
+  const { articles } = useArticles();
+  const nbSelection = articles.filter((a) => a.selectionWhatsApp).length;
+  const desc = (id: string) => categories.find((c) => c.id === id)?.description;
+  return (
+    <>
+      <EnTete titre="Sélection" />
+      <main className="page">
+        <p className="surtitre">{boutique.slogan}</p>
+        <h1 className="grand-titre">Bienvenue</h1>
+        <p className="sous-titre">{boutique.accroche}</p>
+
+        <div className="grille">
+          <Tuile sombre icone={<IconChaussure size={30} />} titre="Chaussures" sousTitre={desc("chaussures")} onClick={() => aller("/c/chaussures")} />
+          <Tuile icone={<IconSac size={30} />} titre="Sacs" sousTitre={desc("sacs")} onClick={() => aller("/c/sacs")} />
+          <Tuile large avis badge="Avis & preuves" icone={<IconAvis size={30} />} titre="Retours clients"
+            sousTitre={retoursClients.length
+              ? `${retoursClients.length} retour${retoursClients.length > 1 ? "s" : ""} : tailles, qualité, déballages en boîte et dustbag`
+              : "Tailles, qualité, déballages en boîte et dustbag"}
+            onClick={() => aller("/retours")} />
+          <Tuile icone={<IconCintre size={30} />} titre="Prêt-à-porter" sousTitre={desc("pret-a-porter")} onClick={() => aller("/c/pret-a-porter")} />
+          <Tuile icone={<IconMaison size={30} />} titre="Autres" sousTitre={desc("autres")} onClick={() => aller("/c/autres")} />
+          <Tuile large icone={<IconBulle size={30} />} titre="Sélection WhatsApp" sousTitre={nbSelection ? `${nbSelection} article${nbSelection > 1 ? "s" : ""} du moment, envoyés en priorité` : "Les nouveautés, envoyées en priorité"} onClick={() => aller("/selection")} />
+        </div>
+
+        <section className="bloc">
+          <div className="bloc-ligne">
+            <span className="pastille-verte" />
+            <div>
+              <strong>{boutique.disponibilite}</strong>
+              <p>Réponse rapide sur WhatsApp Business</p>
+            </div>
+            <IconHorloge size={22} />
+          </div>
+          <BoutonWhatsApp message={boutique.messageGeneral} libelle="Écrire sur WhatsApp" />
+        </section>
+
+        <h2 className="titre-section">Suivez la curation</h2>
+        <div className="grille">
+          <Tuile icone={<IconTikTok size={26} />} titre="TikTok" sousTitre={boutique.pseudo} href={boutique.tiktok} />
+          <Tuile icone={<IconSnap size={26} />} titre="Snapchat" sousTitre={boutique.pseudo} href={boutique.snapchat} />
+        </div>
+      </main>
+      <PiedDePage />
+    </>
+  );
+}
+
+function Filtres<T extends string>({ titre, options, valeur, onChange }: {
+  titre: string; options: { id: T; nom: string; couleur?: string }[]; valeur: T | null; onChange: (v: T | null) => void;
+}) {
+  return (
+    <div className="filtres">
+      <span className="filtres-titre">{titre}</span>
+      <div className="filtres-liste">
+        <button className={"puce" + (valeur === null ? " active" : "")} onClick={() => onChange(null)}>Tout</button>
+        {options.map((o) => (
+          <button key={o.id} className={"puce" + (valeur === o.id ? " active" : "")} onClick={() => onChange(valeur === o.id ? null : o.id)}>
+            {o.couleur && <span className="puce-point" style={{ background: o.couleur }} />}
+            {o.nom}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Catalogue({ categorieId }: { categorieId: string }) {
+  const [categorie, setCategorie] = useState<string | null>(categorieId);
+  const [marque, setMarque] = useState<string | null>(null);
+  const [sous, setSous] = useState<string | null>(null);
+  useEffect(() => { setCategorie(categorieId); setSous(null); setMarque(null); }, [categorieId]);
+
+  const { articles, chargement } = useArticles();
+  const cat = categories.find((c) => c.id === categorie);
+  const liste = useMemo(
+    () => articles.filter((a) =>
+      (!categorie || a.categorie === categorie) && (!marque || a.marque === marque) && (!sous || a.sousCategorie === sous)),
+    [articles, categorie, marque, sous]
+  );
+
+  return (
+    <>
+      <EnTete titre={cat?.nom ?? "Catalogue"} avecRetour />
+      <main className="page">
+        <h1 className="grand-titre">{cat?.nom ?? "Tout le catalogue"}</h1>
+        <p className="sous-titre">{chargement ? "Chargement…" : liste.length ? `${liste.length} article${liste.length > 1 ? "s" : ""}` : "Nouveautés en préparation"}</p>
+
+        <Filtres titre="Catégorie" options={categories.map((c) => ({ id: c.id, nom: c.nom }))}
+          valeur={categorie} onChange={(v) => { setCategorie(v); setSous(null); setMarque(null); }} />
+        {cat?.marques && cat.marques.length > 0 && (
+          <Filtres titre="Marque" options={cat.marques.map((m) => ({ id: m, nom: m }))} valeur={marque} onChange={setMarque} />
+        )}
+        {cat && cat.sousCategories.length > 0 && (
+          <Filtres titre="Sous-catégorie" options={cat.sousCategories.map((s) => ({ id: s.id as string, nom: s.nom, couleur: s.couleur }))}
+            valeur={sous} onChange={setSous} />
+        )}
+
+        {liste.length ? (
+          <div className="grille cartes">{liste.map((a) => <CarteArticle key={a.id} a={a} />)}</div>
+        ) : (
+          <div className="vide">
+            <p>Les pièces de cette sélection arrivent bientôt.</p>
+            <BoutonWhatsApp message={cat ? `Bonjour, qu'avez-vous en ce moment dans la catégorie « ${cat.nom} » ?` : "Bonjour, quelles pièces avez-vous en ce moment ?"} libelle="Demander sur WhatsApp" />
+          </div>
+        )}
+      </main>
+      <PiedDePage />
+    </>
+  );
+}
+
+function Fiche({ id }: { id: string }) {
+  const { articles, chargement } = useArticles();
+  const a = articles.find((x) => x.id === id);
+  if (!a) {
+    return (
+      <>
+        <EnTete titre="Article" avecRetour />
+        <main className="page"><div className="vide"><p>{chargement ? "Chargement…" : "Cet article n'est plus en ligne."}</p></div></main>
+        <PiedDePage />
+      </>
+    );
+  }
+  const cat = categories.find((c) => c.id === a.categorie);
+  const sous = cat?.sousCategories.find((s) => s.id === a.sousCategorie);
+
+  const partager = async () => {
+    const url = window.location.href;
+    if (navigator.share) { try { await navigator.share({ title: a.titre, url }); } catch { /* annulé */ } }
+    else { try { await navigator.clipboard.writeText(url); alert("Lien copié"); } catch { /* ignoré */ } }
+  };
+
+  return (
+    <>
+      <EnTete titre={a.reference} avecRetour />
+      <main className="page">
+        <Galerie photos={a.photos} titre={a.titre} />
+
+        <div className="fiche-entete">
+          <span className="badge-ref">{a.reference}</span>
+          <button className="bouton-rond" onClick={partager} aria-label="Partager"><IconPartager size={20} /></button>
+        </div>
+        <h1 className="fiche-titre">{a.titre}</h1>
+        <p className="fiche-meta">{[a.marque, cat?.nom, sous?.nom].filter(Boolean).join(" · ")}</p>
+        <span className={"etiquette" + (a.disponible === false ? " orange" : "")}>
+          {a.disponible === false ? "Sur commande" : "Disponible"}
+        </span>
+
+        <section className="bloc">
+          <div className="fiche-prix">{a.prix || "Prix sur demande"}</div>
+          {a.description && <p className="fiche-desc">{a.description}</p>}
+          <BoutonWhatsApp message={messageArticle(a)} libelle="Commander / Plus d'infos" />
+          <p className="petit-gris">{boutique.disponibilite} · {boutique.whatsappAffiche}</p>
+        </section>
+      </main>
+      <PiedDePage />
+    </>
+  );
+}
+
+function Retours() {
+  return (
+    <>
+      <EnTete titre="Retours clients" avecRetour />
+      <main className="page">
+        <h1 className="grand-titre">Retours clients</h1>
+        <p className="sous-titre">Tailles, qualité, déballages en boîte et dustbag : les retours partagés par nos clients.</p>
+        {retoursClients.length ? (
+          <div className="liste-avis">
+            {retoursClients.map((r, i) => (
+              <article key={i} className="avis">
+                {r.capture && <img src={r.capture} alt={`Retour de ${r.prenom}`} loading="lazy" />}
+                <p>« {r.texte} »</p>
+                <span className="petit-gris">{r.prenom}{r.ville ? ` · ${r.ville}` : ""}{r.date ? ` · ${r.date}` : ""}</span>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="vide">
+            <p>Les premiers retours (photos de déballage, essayages, avis) seront publiés ici.</p>
+            <BoutonWhatsApp message="Bonjour, je souhaite laisser un avis sur ma commande." libelle="Laisser un avis" />
+          </div>
+        )}
+      </main>
+      <PiedDePage />
+    </>
+  );
+}
+
+function Selection() {
+  const { articles, chargement } = useArticles();
+  const liste = articles.filter((a) => a.selectionWhatsApp);
+  return (
+    <>
+      <EnTete titre="Sélection WhatsApp" avecRetour />
+      <main className="page">
+        <h1 className="grand-titre">Sélection du moment</h1>
+        <p className="sous-titre">Les pièces envoyées en priorité sur WhatsApp</p>
+        {liste.length > 0 ? (
+          <div className="grille cartes">{liste.map((a) => <CarteArticle key={a.id} a={a} />)}</div>
+        ) : (
+          <div className="vide"><p>{chargement ? "Chargement…" : "La prochaine sélection arrive bientôt."}</p></div>
+        )}
+        <section className="bloc">
+          <BoutonWhatsApp message={boutique.messageGeneral} libelle="Recevoir toute la sélection" />
+        </section>
+      </main>
+      <PiedDePage />
+    </>
+  );
+}
+
+function Pages() {
+  const route = useRoute();
+  const [, section, param] = route.split("/");
+  if (section === "admin") return <Admin entete={<EnTete avecRetour />} pied={<PiedDePage />} />;
+  if (section === "c") return <Catalogue categorieId={param} />;
+  if (section === "a") return <Fiche id={param} />;
+  if (section === "retours") return <Retours />;
+  if (section === "selection") return <Selection />;
+  return <Accueil />;
+}
+
+export default function App() {
+  return (
+    <FournisseurArticles>
+      <Pages />
+    </FournisseurArticles>
+  );
+}
