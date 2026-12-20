@@ -1,15 +1,16 @@
 /* Articles publiés depuis l'espace admin, stockés dans Vercel Blob :
    un petit fichier JSON par article dans le dossier « catalogue/ ».
    Les photos sont dans « articles/ » (envoyées par /api/upload). */
-import { del, list, put } from "@vercel/blob";
+import { del, list } from "@vercel/blob";
 import { categories, type Article } from "../data/catalogue.js";
 import { estConnecte, json } from "./_auth.js";
+import { cheminDepuisAdresse, ecrire, lire, stockageConfigure } from "./_stockage.js";
 
 const DOSSIER = "catalogue/";
 
 type ArticleStocke = Article & { creeLe: string };
 
-async function lireTous(): Promise<{ article: ArticleStocke; url: string }[]> {
+async function lireTous(): Promise<{ article: ArticleStocke; pathname: string }[]> {
   const blobs: { url: string; pathname: string }[] = [];
   let curseur: string | undefined;
   do {
@@ -21,22 +22,23 @@ async function lireTous(): Promise<{ article: ArticleStocke; url: string }[]> {
   const resultats = await Promise.all(
     blobs.filter((b) => b.pathname.endsWith(".json")).map(async (b) => {
       try {
-        const r = await fetch(b.url, { cache: "no-store" });
-        if (!r.ok) return null;
-        return { article: (await r.json()) as ArticleStocke, url: b.url };
+        const fichier = await lire(b.pathname);
+        if (!fichier) return null;
+        const texte = await new Response(fichier.stream).text();
+        return { article: JSON.parse(texte) as ArticleStocke, pathname: b.pathname };
       } catch {
         return null;
       }
     })
   );
   return resultats
-    .filter((x): x is { article: ArticleStocke; url: string } => x !== null)
+    .filter((x): x is { article: ArticleStocke; pathname: string } => x !== null)
     .sort((a, b) => b.article.creeLe.localeCompare(a.article.creeLe));
 }
 
 /* GET /api/articles -> liste publique */
 export async function GET(): Promise<Response> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) {
+  if (!stockageConfigure()) {
     return json({ articles: [], source: "non-configure" }, 200, { "cache-control": "no-store" });
   }
   try {
@@ -83,12 +85,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // Seules les photos déposées dans votre stockage Vercel Blob sont acceptées
   const photos = Array.isArray(c.photos) ? c.photos.filter((p): p is string => typeof p === "string") : [];
-  const photosValides = photos.filter((p) => {
-    try {
-      const u = new URL(p);
-      return u.protocol === "https:" && u.hostname.endsWith(".blob.vercel-storage.com") && u.pathname.startsWith("/articles/");
-    } catch { return false; }
-  }).slice(0, 20);
+  const photosValides = photos.filter((p) => cheminDepuisAdresse(p) !== null).slice(0, 20);
   if (photosValides.length === 0) return json({ erreur: "Ajoutez au moins une photo." }, 400);
 
   const id = `${slug(titre)}-${Date.now().toString(36)}`;
@@ -107,8 +104,7 @@ export async function POST(request: Request): Promise<Response> {
     creeLe: new Date().toISOString(),
   };
 
-  await put(`${DOSSIER}${id}.json`, JSON.stringify(article), {
-    access: "public",
+  await ecrire(`${DOSSIER}${id}.json`, JSON.stringify(article), {
     contentType: "application/json",
     addRandomSuffix: false,
     cacheControlMaxAge: 60,
@@ -127,6 +123,7 @@ export async function DELETE(request: Request): Promise<Response> {
   const cible = tous.find((t) => t.article.id === id);
   if (!cible) return json({ erreur: "Article introuvable." }, 404);
 
-  await del([cible.url, ...cible.article.photos]);
+  const photos = cible.article.photos.map(cheminDepuisAdresse).filter((p): p is string => p !== null);
+  await del([cible.pathname, ...photos]);
   return json({ ok: true });
 }

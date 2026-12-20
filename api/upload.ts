@@ -1,9 +1,9 @@
 /* POST /api/upload — reçoit une photo (déjà réduite par le téléphone) et la range
-   dans Vercel Blob (admin uniquement). Fonctionne avec la connexion automatique
-   de Vercel (BLOB_STORE_ID) comme avec BLOB_READ_WRITE_TOKEN : aucun identifiant
+   dans Vercel Blob (admin uniquement). Fonctionne avec un stockage Public ou Private,
+   et avec BLOB_STORE_ID comme avec BLOB_READ_WRITE_TOKEN : aucun identifiant
    de stockage n'est jamais envoyé au navigateur. */
-import { put } from "@vercel/blob";
 import { estConnecte, json } from "./_auth.js";
+import { ecrire } from "./_stockage.js";
 
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const TAILLE_MAX = 4 * 1024 * 1024; // limite d'une requête Vercel : ~4,5 Mo
@@ -20,13 +20,12 @@ export async function POST(request: Request): Promise<Response> {
   if (contenu.byteLength > TAILLE_MAX) return json({ erreur: "Photo trop lourde (4 Mo maximum)." }, 413);
 
   try {
-    const blob = await put(`articles/photo.${extension}`, contenu, {
-      access: "public",
+    const { adresse } = await ecrire(`articles/photo.${extension}`, contenu, {
       contentType: type,
       addRandomSuffix: true,
       cacheControlMaxAge: 60 * 60 * 24 * 365,
     });
-    return json({ url: blob.url }, 201);
+    return json({ url: adresse }, 201);
   } catch (e) {
     const message = e instanceof Error ? e.message : "";
     return json({ erreur: `Le stockage a refusé la photo. ${message}`.trim() }, 502);
