@@ -64,6 +64,16 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
         </div>
 
         <div className="nav-defilement">
+          <div className="nav-recherche">
+            <a className="nav-recherche-texte" href="#/recherche">
+              <IconLoupe size={18} />
+              <span className="nav-recherche-aide">Une pièce, une marque…</span>
+            </a>
+            <a className="nav-recherche-photo" href="#/photo" aria-label="Rechercher avec une photo">
+              <IconAppareil size={18} />
+            </a>
+          </div>
+
           <a className="nav-accueil" href="#/">Accueil</a>
 
           <p className="nav-rubrique">Les rayons</p>
@@ -130,19 +140,6 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
             </li>
           </ul>
 
-          <div className="nav-recherche">
-            <a className="nav-recherche-texte" href="#/recherche">
-              <IconLoupe size={19} />
-              <span className="nav-recherche-corps">
-                <span className="nav-recherche-titre">Rechercher</span>
-                <span className="nav-recherche-aide">Une marque, un modèle</span>
-              </span>
-            </a>
-            <a className="nav-recherche-photo" href="#/photo" aria-label="Rechercher avec une photo">
-              <IconAppareil size={18} />
-              <span>Photo</span>
-            </a>
-          </div>
 
           <div className="nav-identite">
             <p className="ed-kicker"><span className="pastille-verte" /> {boutique.disponibilite}</p>

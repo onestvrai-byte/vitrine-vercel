@@ -649,3 +649,20 @@ html[data-modele="frame"] .acc + .pied { border-top: 0; }
 .acc-tuile:not(.acc-large) .acc-fleche { top: 14px; bottom: auto; right: 14px; }
 .acc-tuile:not(.acc-large) .acc-bas { padding-right: 0; }
 .acc-tuile:not(.acc-large) .acc-nom { white-space: nowrap; font-size: clamp(1.25rem, 5.6vw, 1.7rem); }
+
+/* Panneau Rechercher : un seul champ souligné, sans cadre de focus en doublon */
+html[data-modele="frame"] .recherche-champ input:focus, html[data-modele="frame"] .recherche-champ input:focus-visible { outline: none; }
+html[data-modele="frame"] .recherche-champ:focus-within { border-bottom-color: var(--terracotta); }
+html[data-modele="frame"] .recherche-champ { min-height: 52px; gap: 12px; }
+html[data-modele="frame"] .ed-tiroir .recherche { margin: var(--e2) 0 var(--e3); }
+html[data-modele="frame"] .ed-tiroir-raccourcis { gap: 10px 26px; padding-bottom: 4px; }
+
+/* Menu : recherche en tête, sous la signature, présentée comme un champ */
+.nav-recherche { margin: var(--e2, 16px) 0 var(--e3, 24px); }
+.nav-recherche-texte { min-height: 52px; padding: 0 14px; gap: 12px; }
+.nav-recherche-aide { font-size: 0.9rem; color: var(--gris); }
+.nav-recherche-photo { min-width: 52px; padding: 0; gap: 0; }
+.nav-recherche + .nav-accueil { margin-top: 0; }
+.nav-recherche + .nav-identite { margin-top: 20px; }
+html[data-modele="frame"] .ed-tiroir .recherche-champ input { font-size: 16px; text-overflow: ellipsis; }
+html[data-modele="frame"] .nav-rayons + .nav-identite { margin-top: var(--e4, 32px); }

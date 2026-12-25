@@ -7,7 +7,6 @@ import { boutique, categories, type Article, type Categorie } from "../data/cata
 import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 import { BarreRecherche, lienRecherche } from "./Recherche";
-import { BoutonPhoto } from "./RecherchePhoto";
 
 export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
 const wa = (message?: string) =>
@@ -196,8 +195,6 @@ export function TiroirRecherche({ ouvert, onFermer }: { ouvert: boolean; onFerme
         <BarreRecherche autoFocus />
         <div className="ed-tiroir-raccourcis">
           {["Baskets", "Claquettes", "Bottes"].map((e) => <a key={e} href={lienRecherche(e)}>{e}</a>)}
-          <span className="ed-tiroir-sep" />
-          <BoutonPhoto libelle="Par photo" />
         </div>
       </div>
     </div>
