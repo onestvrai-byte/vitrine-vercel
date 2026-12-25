@@ -7,7 +7,7 @@ import { descriptionRayon } from "./Editorial";
 import { MmeHDragee, IconAppareil, IconFermer, IconLoupe, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 
 /* Ordre des rayons, identique à l'accueil */
-const ORDRE = ["sacs", "chaussures", "autres", "pret-a-porter"];
+const ORDRE = ["chaussures", "sacs", "pret-a-porter", "autres"];
 
 const lienWa = () =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(boutique.messageGeneral)}`;

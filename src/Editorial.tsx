@@ -8,7 +8,7 @@ import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 import { BarreRecherche } from "./Recherche";
 
-export const ORDRE_RAYONS = ["sacs", "chaussures", "autres", "pret-a-porter"];
+export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
 
 /* Sous-titre d'un rayon dans les variantes éditoriales : pour les Sacs, le nombre de marques
    plutôt que « Pièces du moment » (aucune formule « du moment » / « Sélection »). Classique garde son texte. */
@@ -44,14 +44,6 @@ const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "p
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
 
-  const photosRayons = useMemo(() => {
-    const res: Record<string, string | undefined> = {};
-    for (const id of ORDRE_RAYONS) {
-      const a = articles.find((x) => x.categorie === id && x.photos[0]);
-      res[id] = a?.photos[0];
-    }
-    return res;
-  }, [articles]);
 
   const pluriel = (n: number, mot: string) => (n > 0 ? `${n} ${mot}${n > 1 ? "s" : ""}` : undefined);
 
@@ -74,7 +66,7 @@ export function AccueilEditorial() {
           if (!cat) return null;
           return <Tuile key={id} href={`#/c/${cat.id}`} numero={String(i + 1).padStart(2, "0")} nom={cat.nom}
             detail={pluriel(articles.filter((a) => a.categorie === id).length, "pièce")}
-            photo={photosRayons[id]} large={i === 0} ton={TONS[i]} ordre={i} />;
+            large={i === 0} ton={TONS[i]} ordre={i} />;
         })}
         <Tuile href="#/retours" numero={String(ORDRE_RAYONS.length + 1).padStart(2, "0")} nom="Retours clients"
           detail={pluriel(retours.length, "retour")} ton={TONS[4]} ordre={ORDRE_RAYONS.length} />
