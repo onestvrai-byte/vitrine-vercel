@@ -37,6 +37,30 @@ Ces variables restent côté serveur : aucune n'est préfixée par `VITE_`, donc
 - Les articles écrits à la main dans `data/catalogue.ts` s'ajoutent à ceux publiés depuis l'admin. Si le stockage n'est pas configuré ou ne répond pas, la vitrine affiche simplement ses messages « Nouveautés en préparation ».
 - Catégories, sous-catégories et listes de marques se modifient toujours dans `data/catalogue.ts` (puis `git push`) : l'admin et la vérification côté serveur utilisent ces mêmes listes.
 
+## Modèles de mise en page
+
+Le site a trois modèles visuels (les fonctions sont identiques) :
+- **A · Éditorial** (par défaut) : plaquette / magazine, crème, sable et terracotta.
+- **B · Portfolio** : contrasté, fond sombre, esprit galerie.
+- **Classique (v1)** : le modèle d'origine, inchangé.
+
+**Changer le modèle de tout le monde** : dans `src/modele.tsx`, modifiez `MODELE_PAR_DEFAUT` (`"frame"`, `"portfolio"` ou `"classique"`), puis `git add .`, `git commit -m "Modele"`, `git push`.
+
+**Comparer les modèles (développement / préprod uniquement)** : le sélecteur n'apparaît jamais en production.
+- En local : `npm run dev`, puis ouvrez `http://localhost:5173/?modele=classique` (ou `portfolio`, `frame`).
+- En préprod Vercel : `git checkout -b preprod`, `git push -u origin preprod`, puis ouvrez le lien « Preview » que Vercel affiche (onglet Deployments) en ajoutant `?modele=classique`. Revenez ensuite sur la branche principale avec `git checkout main`.
+
+**Revenir entièrement au code du modèle v1** (branche de sauvegarde `backup/vitrine-v1`) :
+
+```bash
+git checkout backup/vitrine-v1 -- .
+git rm -r src/modele.tsx src/modeles.css src/Editorial.tsx src/polices
+git commit -m "Retour au modele v1"
+git push
+```
+
+Une copie de secours complète existe aussi dans `Bureau\vitrine-vercel-sauvegarde-v1`.
+
 ## Personnaliser
 
 - **Tout le contenu** est dans `data/catalogue.ts` : boutique, numéro WhatsApp, liens TikTok et Snapchat, marques, catégories, sous-catégories, articles et retours clients.

@@ -4,6 +4,8 @@ import { FournisseurArticles, useArticles } from "./donnees";
 import Admin from "./Admin";
 import { BarreRecherche, PageRecherche } from "./Recherche";
 import { PagePhoto } from "./RecherchePhoto";
+import { SelecteurModele, useModele } from "./modele";
+import { AccueilEditorial, TiroirRecherche } from "./Editorial";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
@@ -59,19 +61,30 @@ function Signature() {
 }
 
 function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
+  const modele = useModele();
+  const [tiroir, setTiroir] = useState(false);
   return (
+    <>
     <header className={"entete" + (avecRetour ? " avec-retour" : "")}>
       {avecRetour && (
         <button className="entete-retour" onClick={retour} aria-label="Retour"><IconRetour size={22} /></button>
       )}
       <Signature />
-      <a className="entete-loupe" href="#/recherche" aria-label="Rechercher">
-        <IconLoupe size={21} />
-      </a>
+      {modele === "frame" ? (
+        <button className="entete-loupe" onClick={() => setTiroir(true)} aria-label="Rechercher">
+          <IconLoupe size={21} />
+        </button>
+      ) : (
+        <a className="entete-loupe" href="#/recherche" aria-label="Rechercher">
+          <IconLoupe size={21} />
+        </a>
+      )}
       <a className="entete-wa" href={`https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
         <IconWhatsApp size={22} />
       </a>
     </header>
+    <TiroirRecherche ouvert={tiroir} onFermer={() => setTiroir(false)} />
+    </>
   );
 }
 
@@ -91,15 +104,17 @@ function PiedDePage() {
 
 function Tuile(props: {
   icone?: React.ReactNode; titre: string; sousTitre?: string; sombre?: boolean; large?: boolean; avis?: boolean;
-  couleur?: string; onClick?: () => void; href?: string; badge?: string;
+  couleur?: string; onClick?: () => void; href?: string; badge?: string; numero?: string;
 }) {
   const contenu = (
     <>
       {props.couleur && <span className="tuile-trait" style={{ background: props.couleur }} />}
       {props.icone && <span className="tuile-icone">{props.icone}</span>}
       {props.badge && <span className="tuile-badge">{props.badge}</span>}
+      {props.numero && <span className="tuile-num" aria-hidden="true">{props.numero}</span>}
       <span className="tuile-titre">{props.titre}</span>
       {props.sousTitre && <span className="tuile-sous">{props.sousTitre}</span>}
+      <span className="tuile-fleche" aria-hidden="true">→</span>
     </>
   );
   const cls = "tuile" + (props.sombre ? " sombre" : "") + (props.large ? " large" : "") + (props.avis ? " avis" : "");
@@ -152,16 +167,16 @@ function Accueil() {
 
         <BarreRecherche />
 
-        <div className="grille">
-          <Tuile sombre icone={<IconChaussure size={30} />} titre="Chaussures" sousTitre={desc("chaussures")} onClick={() => aller("/c/chaussures")} />
-          <Tuile icone={<IconSac size={30} />} titre="Sacs" sousTitre={desc("sacs")} onClick={() => aller("/c/sacs")} />
+        <div className="grille grille-rayons">
+          <Tuile sombre numero="01" icone={<IconChaussure size={30} />} titre="Chaussures" sousTitre={desc("chaussures")} onClick={() => aller("/c/chaussures")} />
+          <Tuile numero="02" icone={<IconSac size={30} />} titre="Sacs" sousTitre={desc("sacs")} onClick={() => aller("/c/sacs")} />
           <Tuile large avis badge="Avis & preuves" icone={<IconAvis size={30} />} titre="Retours clients"
             sousTitre={retours.length
               ? `${retours.length} retour${retours.length > 1 ? "s" : ""} : tailles, qualité, déballages en boîte et dustbag`
               : "Tailles, qualité, déballages en boîte et dustbag"}
             onClick={() => aller("/retours")} />
-          <Tuile icone={<IconMaison size={30} />} titre="Autres" sousTitre={desc("autres")} onClick={() => aller("/c/autres")} />
-          <Tuile icone={<IconCintre size={30} />} titre="Prêt-à-porter" sousTitre={desc("pret-a-porter")} onClick={() => aller("/c/pret-a-porter")} />
+          <Tuile numero="03" icone={<IconMaison size={30} />} titre="Autres" sousTitre={desc("autres")} onClick={() => aller("/c/autres")} />
+          <Tuile numero="04" icone={<IconCintre size={30} />} titre="Prêt-à-porter" sousTitre={desc("pret-a-porter")} onClick={() => aller("/c/pret-a-porter")} />
           <Tuile large icone={<IconBulle size={30} />} titre="Sélection WhatsApp" sousTitre={nbSelection ? `${nbSelection} article${nbSelection > 1 ? "s" : ""} du moment, envoyés en priorité` : "Les nouveautés, envoyées en priorité"} onClick={() => aller("/selection")} />
         </div>
 
@@ -362,6 +377,7 @@ function Selection() {
 
 function Pages() {
   const route = useRoute();
+  const modele = useModele();
   const [chemin, requete = ""] = route.split("?");
   const params = new URLSearchParams(requete);
   const [, section, param] = chemin.split("/");
@@ -388,6 +404,15 @@ function Pages() {
   if (section === "a") return <Fiche id={param} />;
   if (section === "retours") return <Retours />;
   if (section === "selection") return <Selection />;
+  if (modele === "frame") {
+    return (
+      <>
+        <EnTete />
+        <AccueilEditorial />
+        <PiedDePage />
+      </>
+    );
+  }
   return <Accueil />;
 }
 
@@ -395,6 +420,7 @@ export default function App() {
   return (
     <FournisseurArticles>
       <Pages />
+      <SelecteurModele />
     </FournisseurArticles>
   );
 }

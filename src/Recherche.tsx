@@ -11,7 +11,7 @@ const lienWa = (message: string) =>
 
 export const lienRecherche = (q: string) => `#/recherche?q=${encodeURIComponent(q.trim())}`;
 
-const EXEMPLES = ["Claquettes", "Baskets", "LV", "Bottes", "Céline", "Mocassins"];
+const EXEMPLES = ["Baskets", "Claquettes", "Bottes", "LV", "Céline", "Hermès"];
 
 export function BarreRecherche({ valeurInitiale = "", autoFocus = false, onSoumettre }: {
   valeurInitiale?: string; autoFocus?: boolean; onSoumettre?: (q: string) => void;
