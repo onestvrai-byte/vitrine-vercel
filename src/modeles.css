@@ -864,3 +864,16 @@ html[data-modele="frame"] .entete.entete-centre { background: rgba(246, 241, 233
   text-shadow: 0 1px 0 rgba(255, 240, 244, .7); -webkit-text-stroke: .25px #6e2f45; }
 .cof-noeud { position: absolute; left: 50%; top: -9px; width: 30px; height: 16px; margin-left: -15px; overflow: visible; }
 .acc-coffret-zone { height: 118px; padding-top: 34px; } .cof-couvercle { transform: translate(calc(var(--ouv, 0) * 20px), calc(var(--ouv, 0) * -4px)) rotate(calc(var(--ouv, 0) * 17deg)); }
+
+/* Coffret orange, plus carré : uni, filet crème (sans liseré brun, sans logo) */
+.cof { width: 74px; height: 86px; }
+.cof-corps { width: 74px; height: 60px; bottom: 6px;
+  background: linear-gradient(160deg, #f7a35a 0%, #ec8233 55%, #d76a1e 100%);
+  box-shadow: inset -8px 0 14px rgba(120, 50, 10, .16), inset 0 -5px 10px rgba(120, 50, 10, .14); }
+.cof-couvercle { left: -4px; width: 82px; height: 19px; bottom: 62px;
+  background: linear-gradient(170deg, #fbb574 0%, #f1903f 60%, #e07626 100%);
+  box-shadow: 0 2px 4px rgba(120, 50, 10, .22), inset -8px 0 12px rgba(120, 50, 10, .12); }
+.cof-lisere { background: #fbe9d6; opacity: .9; }
+.cof-lueur { bottom: 56px; left: 4px; right: 4px; background: radial-gradient(ellipse at center, rgba(255, 238, 214, .95), rgba(255, 238, 214, 0) 70%); }
+.cof-ombre { left: -6px; right: -6px; }
+.acc-coffret-zone { height: 128px; padding-top: 34px; }
