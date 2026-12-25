@@ -756,3 +756,28 @@ html:not([data-modele="classique"]) .sig-embleme.tourne svg.mmeh { animation: ch
 @media (min-width: 720px) { .ed-cartes { grid-template-columns: repeat(3, 1fr); gap: var(--e6) 22px; } }
 @media (prefers-reduced-motion: reduce) { .ed-carte { animation: none; } .ed-carte-photo img { transition: none; } }
 .ed-carte-photo { border-radius: 14px; } .ed-carte-etat { border-radius: 999px; left: 8px; bottom: 8px; }
+
+/* ===== Bandeau éditorial : ≡ + loupe | emblème + signature (centre) | WhatsApp ===== */
+html[data-modele="frame"] .entete.entete-centre {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px;
+  padding-left: calc(var(--ed-marge) - 10px); padding-right: calc(var(--ed-marge) - 10px);
+}
+.entete-centre .ent-cote { display: flex; align-items: center; gap: 0; min-width: 0; }
+.entete-centre .ent-droite { justify-content: flex-end; }
+.entete-centre .ent-icone {
+  display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0;
+  border: 0; background: none; color: var(--texte); cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  border-radius: 50%; transition: background-color .25s ease;
+}
+.entete-centre .ent-icone:active { background: rgba(34, 26, 21, .06); }
+.entete-centre .signature { justify-self: center; gap: 8px; color: var(--texte); }
+.entete-centre .sig-embleme svg.mmeh { width: 42px !important; height: 28px !important; }
+.entete-centre .sig-filet { height: 24px; }
+.entete-centre .sig-pseudo { font-size: .56rem; letter-spacing: .3em; }
+.entete-centre .sig-slogan { font-size: .98rem; line-height: 1.1; }
+@media (max-width: 350px) { .entete-centre .sig-filet, .entete-centre .sig-texte { display: none; } }
+
+/* Ouverture : « L'art de bien choisir. » */
+.acc-titre-art { display: block; max-width: 9ch; }
+.acc-titre-art em { display: inline; }
+.acc-titre-art { max-width: none; } .acc-titre-art + .acc-chapo { max-width: 34ch; }

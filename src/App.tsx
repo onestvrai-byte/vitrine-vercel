@@ -10,7 +10,7 @@ import { TiroirNavigation } from "./TiroirNavigation";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
-  IconSnap, IconTikTok, IconWhatsApp, Eventail, MmeHDragee, IconLoupe,
+  IconSnap, IconTikTok, IconWhatsApp, Eventail, MmeHDragee, IconLoupe, IconMenu,
 } from "./icons";
 
 /* ---------- Petit routeur par adresse (#/...) : chaque page a son lien partageable ---------- */
@@ -82,24 +82,43 @@ function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
   const fermerTiroir = useCallback(() => setTiroir(false), []);
   return (
     <>
+    {modele === "frame" ? (
+      /* Variante éditoriale : burger + loupe à gauche, emblème et signature au centre, WhatsApp à droite */
+      <header className={"entete entete-centre" + (defile ? " defile" : "")}>
+        <div className="ent-cote ent-gauche">
+          {avecRetour && (
+            <button className="ent-icone" onClick={retour} aria-label="Retour"><IconRetour size={21} /></button>
+          )}
+          <button className="ent-icone" onClick={() => setMenu(true)} aria-label="Ouvrir le menu" aria-haspopup="dialog"><IconMenu size={23} /></button>
+          {!avecRetour && (
+            <button className="ent-icone" onClick={() => setTiroir(true)} aria-label="Rechercher"><IconLoupe size={20} /></button>
+          )}
+        </div>
+        <Signature />
+        <div className="ent-cote ent-droite">
+          {avecRetour && (
+            <button className="ent-icone" onClick={() => setTiroir(true)} aria-label="Rechercher"><IconLoupe size={20} /></button>
+          )}
+          <a className="ent-icone" href={`https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener"
+            aria-label={`Écrire sur WhatsApp au ${boutique.whatsappAffiche}`}>
+            <IconWhatsApp size={21} />
+          </a>
+        </div>
+      </header>
+    ) : (
     <header className={"entete" + (avecRetour ? " avec-retour" : "") + (defile ? " defile" : "")}>
       {avecRetour && (
         <button className="entete-retour" onClick={retour} aria-label="Retour"><IconRetour size={22} /></button>
       )}
       <Signature onAppui={avecMenu ? () => setMenu(true) : undefined} />
-      {modele === "frame" ? (
-        <button className="entete-loupe" onClick={() => setTiroir(true)} aria-label="Rechercher">
-          <IconLoupe size={21} />
-        </button>
-      ) : (
-        <a className="entete-loupe" href="#/recherche" aria-label="Rechercher">
-          <IconLoupe size={21} />
-        </a>
-      )}
+      <a className="entete-loupe" href="#/recherche" aria-label="Rechercher">
+        <IconLoupe size={21} />
+      </a>
       <a className="entete-wa" href={`https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener" aria-label="Écrire sur WhatsApp">
         <IconWhatsApp size={22} />
       </a>
     </header>
+    )}
     <TiroirRecherche ouvert={tiroir} onFermer={fermerTiroir} />
     {avecMenu && <TiroirNavigation ouvert={menu} onFermer={fermerMenu} />}
     </>

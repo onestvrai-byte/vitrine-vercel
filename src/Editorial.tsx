@@ -51,16 +51,8 @@ export function AccueilEditorial() {
     <main className="ed-page acc">
       <section className="acc-ouverture">
         <p className="ed-surtitre">Curation indépendante</p>
-        <h1 className="acc-titre">
-          <span className="acc-l">Demandez.</span>
-          <span className="acc-l">Recevez.</span>
-          <span className="acc-l"><em>Rayonnez.</em></span>
-        </h1>
-        <p className="acc-chapo">Des pièces choisies avec exigence, pour celles qui aiment les détails.</p>
-        <p className="acc-promesse">
-          <span className="acc-promesse-point" aria-hidden="true" />
-          <span className="acc-promesse-texte"><span>Une pièce en tête ?</span><em>Je m'occupe du reste, 24h/24.</em></span>
-        </p>
+        <h1 className="acc-titre acc-titre-art">L'art de bien <em>choisir.</em></h1>
+        <p className="acc-chapo">Une curation pensée pièce par pièce.</p>
       </section>
 
 

@@ -174,3 +174,10 @@ export const MmeHDragee = ({ hauteur = 40 }: { hauteur?: number }) => {
     </svg>
   );
 };
+
+/* Menu burger (≡) — trois traits fins, le dernier plus court */
+export const IconMenu = ({ size = 22 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+    <path d="M3.5 7h17M3.5 12h17M3.5 17h11" />
+  </svg>
+);
