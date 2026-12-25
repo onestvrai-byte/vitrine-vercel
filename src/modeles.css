@@ -790,3 +790,46 @@ html[data-modele="frame"] .entete.entete-centre {
 /* Accueil sans phrase d'ouverture : les rayons commencent sous le bandeau */
 .acc > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .acc > .sr-only + .acc-entete { border-top: 0; padding-top: var(--e3); }
+
+/* ===== Ouverture : coffret rose dragée, uni, liseré terracotta (sans ruban imprimé, sans marque) ===== */
+.ouv { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(246, 241, 233, .97);
+  animation: ouv-fond .82s ease both; }
+.ouv-scene { position: relative; width: 132px; height: 120px; transform: translateY(-5vh); }
+.ouv-coffret { position: absolute; left: 6px; bottom: 16px; width: 120px; height: 84px; animation: ouv-coffret .82s cubic-bezier(.3,.7,.2,1) both; }
+.ouv-corps { position: absolute; left: 0; bottom: 0; width: 120px; height: 66px; border-radius: 3px;
+  background: linear-gradient(160deg, #f8d7e0 0%, #efb9c8 55%, #dc98ab 100%);
+  box-shadow: inset -10px 0 18px rgba(120, 40, 60, .12), inset 0 -6px 12px rgba(120, 40, 60, .10); }
+.ouv-lueur { position: absolute; left: 10px; right: 10px; bottom: 50px; height: 22px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 244, 228, .95), rgba(255, 244, 228, 0) 70%); opacity: 0; animation: ouv-lueur .82s ease both; }
+.ouv-couvercle { position: absolute; left: -5px; bottom: 58px; width: 130px; height: 26px; border-radius: 3px;
+  background: linear-gradient(170deg, #fbe2e9 0%, #f2c2cf 60%, #e3a3b5 100%);
+  box-shadow: 0 2px 4px rgba(120, 40, 60, .18), inset -10px 0 14px rgba(120, 40, 60, .10);
+  transform-origin: 85% 100%; animation: ouv-couvercle .82s cubic-bezier(.4,.1,.2,1) both; }
+.ouv-liseré { position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: #b5674a; opacity: .75; }
+.ouv-ombre { position: absolute; left: 0; right: 0; bottom: 6px; height: 14px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(60, 30, 20, .22), rgba(60, 30, 20, 0) 70%); animation: ouv-ombre .82s ease both; }
+.ouv-passer { position: absolute; right: 18px; bottom: calc(24px + env(safe-area-inset-bottom)); padding: 8px 14px; border: 1px solid var(--bord);
+  border-radius: 999px; background: var(--carte); color: var(--gris); font: inherit; font-size: .66rem; font-weight: 600;
+  letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
+@keyframes ouv-fond { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ouv-coffret { 0% { opacity: 0; transform: translateY(10px) scale(.86); } 28% { opacity: 1; transform: none; } 72% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(.7); } }
+@keyframes ouv-couvercle { 0%, 30% { transform: none; opacity: 1; } 62% { transform: translate(18px, -34px) rotate(16deg); opacity: 1; } 80% { transform: translate(26px, -46px) rotate(20deg); opacity: 0; } 100% { opacity: 0; } }
+@keyframes ouv-lueur { 0%, 34% { opacity: 0; } 58% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes ouv-ombre { 0% { opacity: 0; } 28%, 72% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Les tuiles attendent sous le coffret, puis sortent de son centre pour rejoindre la grille */
+.acc-grille.acc-attente .acc-tuile { visibility: hidden; animation: none; }
+.acc-grille.acc-sortie .acc-tuile { animation: acc-sortie .78s cubic-bezier(.2, .85, .25, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes acc-sortie {
+  0% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.22); }
+  35% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+.acc-rejouer { display: block; margin: var(--e2) auto 0; padding: 6px 10px; border: 0; background: none; color: var(--gris);
+  font: inherit; font-size: .62rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
+  text-decoration: underline; text-decoration-color: var(--bord); text-underline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .ouv { display: none; }
+  .acc-grille.acc-sortie .acc-tuile { animation: none; }
+  .acc-rejouer { display: none; }
+}

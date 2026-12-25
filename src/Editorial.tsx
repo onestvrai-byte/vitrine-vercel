@@ -2,7 +2,7 @@
    Principes : une seule voix typographique d'affichage, beaucoup d'air, peu d'éléments
    par écran, aucune pastille ni carte « outil », la photo quand elle existe, sinon la typographie.
    Utilisé seulement quand le modèle « frame » est actif : l'accueil Classique (v1) reste intact. */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { boutique, categories, type Article, type Categorie } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
@@ -41,9 +41,67 @@ function Tuile({ href, numero, nom, detail, photo, large, ton, ordre }: {
 
 const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "argile", "papier"];
 
+/* ---------- Animation d'ouverture : un coffret rose dragée s'ouvre, les rayons en sortent ----------
+   Jouée une fois par session (ou sur « Rejouer l'ouverture »), ~1,6 s, ignorée si l'appareil demande moins
+   d'animations. Coffret uni, sans ruban imprimé, sans inscription ni logo. */
+const CLE_OUVERTURE = "vitrine-ouverture-vue";
+const mouvementReduit = () => {
+  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
+};
+const ouvertureDejaVue = () => {
+  try { return sessionStorage.getItem(CLE_OUVERTURE) === "1"; } catch { return false; }
+};
+const marquerOuvertureVue = () => {
+  try { sessionStorage.setItem(CLE_OUVERTURE, "1"); } catch { /* stockage indisponible : sans effet */ }
+};
+
+function Ouverture({ onFin }: { onFin: () => void }) {
+  useEffect(() => {
+    const t = window.setTimeout(onFin, 820);
+    return () => window.clearTimeout(t);
+  }, [onFin]);
+  return (
+    <div className="ouv" role="presentation">
+      <div className="ouv-scene" aria-hidden="true">
+        <span className="ouv-ombre" />
+        <span className="ouv-coffret">
+          <span className="ouv-corps" />
+          <span className="ouv-lueur" />
+          <span className="ouv-couvercle"><span className="ouv-liseré" /></span>
+        </span>
+      </div>
+      <button type="button" className="ouv-passer" onClick={onFin}>Passer</button>
+    </div>
+  );
+}
+
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
+  const [ouverture, setOuverture] = useState(() => !mouvementReduit() && !ouvertureDejaVue());
+  const [sortie, setSortie] = useState(0);
+  const grille = useRef<HTMLElement>(null);
 
+  const finOuverture = useCallback(() => {
+    marquerOuvertureVue();
+    setOuverture(false);
+    setSortie((n) => n + 1);
+  }, []);
+  const rejouer = () => {
+    if (mouvementReduit()) return;
+    window.scrollTo({ top: 0 });
+    setOuverture(true);
+  };
+
+  // Chaque tuile part du centre de l'écran (là où se trouvait le coffret) pour rejoindre sa place
+  useLayoutEffect(() => {
+    if (!sortie || !grille.current) return;
+    const cx = window.innerWidth / 2, cy = window.innerHeight * 0.45;
+    grille.current.querySelectorAll<HTMLElement>(".acc-tuile").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--dx", `${Math.round(cx - (r.left + r.width / 2))}px`);
+      el.style.setProperty("--dy", `${Math.round(cy - (r.top + r.height / 2))}px`);
+    });
+  }, [sortie]);
 
   const pluriel = (n: number, mot: string) => (n > 0 ? `${n} ${mot}${n > 1 ? "s" : ""}` : undefined);
 
@@ -55,7 +113,7 @@ export function AccueilEditorial() {
       <header className="acc-entete">
         <span className="acc-badge">Les rayons</span>
       </header>
-      <section className="acc-grille" aria-label="Les rayons">
+      <section ref={grille} key={sortie} className={"acc-grille" + (ouverture ? " acc-attente" : "") + (sortie ? " acc-sortie" : "")} aria-label="Les rayons">
         {ORDRE_RAYONS.map((id, i) => {
           const cat = categories.find((c) => c.id === id);
           if (!cat) return null;
@@ -66,6 +124,8 @@ export function AccueilEditorial() {
         <Tuile href="#/retours" numero={String(ORDRE_RAYONS.length + 1).padStart(2, "0")} nom="Retours clients"
           detail={pluriel(retours.length, "retour")} ton={TONS[4]} ordre={ORDRE_RAYONS.length} />
       </section>
+      <button type="button" className="acc-rejouer" onClick={rejouer}>Rejouer l'ouverture</button>
+      {ouverture && <Ouverture onFin={finOuverture} />}
 
       <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
         <span className="acc-badge acc-badge-sombre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</span>
