@@ -64,6 +64,8 @@ function useCoffretDefilant(nbTuiles: number) {
     let elems: HTMLElement[] = [];
     let image = 0, cible = 0, actuel = -1, enteteH = 60;
     const indice = sc.querySelector<HTMLElement>(".acc-indice");
+    const zone = sc.querySelector<HTMLElement>(".acc-coffret-zone");
+    let milieuDy = 0;
 
     const mesurer = () => {
       enteteH = (document.querySelector(".entete") as HTMLElement | null)?.offsetHeight ?? 60;
@@ -74,6 +76,8 @@ function useCoffretDefilant(nbTuiles: number) {
         dx: bxX - (gr.offsetLeft + t.offsetLeft + t.offsetWidth / 2),
         dy: bxY - (gr.offsetTop + t.offsetTop + t.offsetHeight / 2),
       }));
+      // écart entre la place du coffret (en haut) et le milieu de l'écran
+      if (zone) milieuDy = co.offsetHeight / 2 - (zone.offsetTop + zone.offsetHeight / 2);
       lire(); actuel = -1; lancer();
     };
     // position visée d'après le défilement (0 → coffret fermé, 1 → grille assemblée)
@@ -86,12 +90,18 @@ function useCoffretDefilant(nbTuiles: number) {
       bx.style.setProperty("--ouv", ouv.toFixed(3));
       bx.style.setProperty("--fin", borne((p - 0.9) / 0.1).toFixed(3));
       if (indice) indice.style.opacity = (1 - ouv).toFixed(3);
+      // au départ le coffret est au milieu de l'écran, puis il remonte à sa place pendant qu'il s'ouvre
+      if (zone) {
+        const m = adoucir(borne(p / 0.1));
+        zone.style.transform = m >= 1 ? "translate3d(0,0,0)" : `translate3d(0, ${(milieuDy * (1 - m)).toFixed(2)}px, 0) scale(${(1.3 - 0.3 * m).toFixed(4)})`;
+      }
       elems.forEach((t, i) => {
         const debut = 0.08 + i * (0.8 / nbTuiles);
         const k = adoucir(borne((p - debut) / 0.22));
         const e = ecarts[i] ?? { dx: 0, dy: 0 };
+        const dy = e.dy + milieuDy * (1 - adoucir(borne(p / 0.1)));
         t.style.transform = k >= 1 ? "translate3d(0,0,0)" :
-          `translate3d(${(e.dx * (1 - k)).toFixed(2)}px, ${(e.dy * (1 - k)).toFixed(2)}px, 0) scale(${(0.18 + 0.82 * k).toFixed(4)})`;
+          `translate3d(${(e.dx * (1 - k)).toFixed(2)}px, ${(dy * (1 - k)).toFixed(2)}px, 0) scale(${(0.18 + 0.82 * k).toFixed(4)})`;
         t.style.opacity = borne(k * 1.6).toFixed(3);
         t.style.pointerEvents = k > 0.92 ? "" : "none";
       });

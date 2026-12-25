@@ -852,3 +852,4 @@ html[data-modele="frame"] .entete.entete-centre {
 .cof, .cof-couvercle { will-change: transform; }
 /* Le flou derrière le bandeau coûte cher pendant l'animation : bandeau opaque à la place */
 html[data-modele="frame"] .entete.entete-centre { background: rgba(246, 241, 233, 0.985); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.acc-coffret-zone { will-change: transform; transform-origin: 50% 40%; z-index: 2; }
