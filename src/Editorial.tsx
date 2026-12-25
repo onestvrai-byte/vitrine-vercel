@@ -13,91 +13,85 @@ export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
 const wa = (message?: string) =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 
-/* Entrée du sommaire : photo de la dernière pièce si elle existe, sinon composition typographique */
-function Entree({ cat, numero, photo, nb }: { cat: Categorie; numero: string; photo?: string; nb: number }) {
+/* Tuile de rayon : surface typographique (grand numéro en filigrane) ; la photo de la dernière
+   pièce publiée la remplace automatiquement dès qu'elle existe. Aucun visuel fictif. */
+function Tuile({ href, numero, nom, detail, photo, large, ton, ordre }: {
+  href: string; numero: string; nom: string; detail?: string; photo?: string; large?: boolean; ton: "sable" | "papier" | "argile"; ordre: number;
+}) {
   return (
-    <a href={`#/c/${cat.id}`} className={"ed-entree" + (photo ? " ed-entree-photo" : "")}>
-      {photo && (
-        <span className="ed-entree-visuel"><img src={photo} alt="" loading="lazy" decoding="async" /></span>
-      )}
-      <span className="ed-entree-num">{numero}</span>
-      <span className="ed-entree-corps">
-        <span className="ed-entree-nom">{cat.nom}</span>
-        <span className="ed-entree-desc">{cat.description}{nb > 0 ? ` — ${nb} pièce${nb > 1 ? "s" : ""}` : ""}</span>
+    <a href={href} style={{ ["--i" as string]: ordre }}
+      className={`acc-tuile acc-${ton}${large ? " acc-large" : ""}${photo ? " acc-photo" : ""}`}>
+      {photo
+        ? <img className="acc-img" src={photo} alt="" loading="lazy" decoding="async" />
+        : <span className="acc-filigrane" aria-hidden="true">{numero}</span>}
+      <span className="sr-only">{numero} · </span>
+      {photo && <span className="acc-num">{numero}</span>}
+      <span className="acc-bas">
+        <span className="acc-nom">{nom}</span>
+        {detail && <span className="acc-detail">{detail}</span>}
       </span>
-      <span className="ed-entree-fleche" aria-hidden="true">→</span>
+      <span className="acc-fleche" aria-hidden="true">→</span>
     </a>
   );
 }
 
+const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "papier", "sable"];
+
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
 
-  // La couverture prend la pièce la plus récente ; chaque rayon prend sa propre pièce la plus récente
-  // (sans répéter la photo de couverture)
   const couverture = articles.find((a) => a.photos[0]);
   const photosRayons = useMemo(() => {
     const res: Record<string, string | undefined> = {};
     for (const id of ORDRE_RAYONS) {
-      const a = articles.find((x) => x.categorie === id && x.photos[0] && x.id !== couverture?.id)
-        ?? articles.find((x) => x.categorie === id && x.photos[0]);
-      res[id] = a && a.photos[0] !== couverture?.photos[0] ? a.photos[0] : undefined;
+      const a = articles.find((x) => x.categorie === id && x.photos[0] && x.photos[0] !== couverture?.photos[0]);
+      res[id] = a?.photos[0];
     }
     return res;
   }, [articles, couverture]);
 
-  const rayon = (id: string, i: number) => {
-    const cat = categories.find((c) => c.id === id);
-    if (!cat) return null;
-    return <Entree key={id} cat={cat} numero={String(i + 1).padStart(2, "0")} photo={photosRayons[id]}
-      nb={articles.filter((a) => a.categorie === id).length} />;
-  };
-
+  const pluriel = (n: number, mot: string) => (n > 0 ? `${n} ${mot}${n > 1 ? "s" : ""}` : undefined);
 
   return (
-    <main className="ed-page">
-      {/* Ouverture */}
-      <section className="ed-ouverture">
+    <main className="ed-page acc">
+      <section className="acc-ouverture">
         <p className="ed-surtitre">Curation indépendante</p>
-        <h1 className="ed-titre">Choisir.<br />Prendre soin.<br /><em>Partager.</em></h1>
-        <p className="ed-chapo">{boutique.accroche}</p>
-        {couverture && (
-          <a className="ed-une" href={`#/a/${couverture.id}`}>
-            <span className="ed-une-visuel"><img src={couverture.photos[0]} alt={couverture.titre} decoding="async" /></span>
-            <span className="ed-une-legende">
-              <span>{couverture.titre}</span>
-              {couverture.marque && <span className="ed-une-marque">{couverture.marque}</span>}
-            </span>
-          </a>
-        )}
+        <h1 className="acc-titre">Choisir.<br />Prendre soin.<br /><em>Partager.</em></h1>
+        <p className="acc-chapo">{boutique.accroche}</p>
       </section>
 
-      {/* Sommaire : les quatre rayons puis les retours clients, tous au même niveau */}
-      <section className="ed-sommaire" aria-labelledby="ed-sommaire-titre">
-        <h2 id="ed-sommaire-titre" className="ed-h2">Les rayons</h2>
-        {ORDRE_RAYONS.map((id, i) => rayon(id, i))}
-        <a href="#/retours" className="ed-entree">
-          <span className="ed-entree-num">{String(ORDRE_RAYONS.length + 1).padStart(2, "0")}</span>
-          <span className="ed-entree-corps">
-            <span className="ed-entree-nom">Retours clients</span>
-            <span className="ed-entree-desc">Tailles, qualité, déballages{retours.length ? ` — ${retours.length} retour${retours.length > 1 ? "s" : ""}` : ""}</span>
+      {couverture && (
+        <a className="acc-une" href={`#/a/${couverture.id}`}>
+          <img src={couverture.photos[0]} alt={couverture.titre} decoding="async" />
+          <span className="acc-une-legende">
+            <span>{couverture.titre}</span>
+            {couverture.marque && <span className="acc-une-marque">{couverture.marque}</span>}
           </span>
-          <span className="ed-entree-fleche" aria-hidden="true">→</span>
         </a>
+      )}
+
+      <section className="acc-grille" aria-label="Les rayons">
+        {ORDRE_RAYONS.map((id, i) => {
+          const cat = categories.find((c) => c.id === id);
+          if (!cat) return null;
+          return <Tuile key={id} href={`#/c/${cat.id}`} numero={String(i + 1).padStart(2, "0")} nom={cat.nom}
+            detail={pluriel(articles.filter((a) => a.categorie === id).length, "pièce")}
+            photo={photosRayons[id]} large={i === 0} ton={TONS[i]} ordre={i} />;
+        })}
+        <Tuile href="#/retours" numero={String(ORDRE_RAYONS.length + 1).padStart(2, "0")} nom="Retours clients"
+          detail={pluriel(retours.length, "retour")} ton={TONS[4]} ordre={ORDRE_RAYONS.length} />
       </section>
 
-      {/* Conciergerie : contact unique, calme */}
-      <section className="ed-conciergerie" aria-labelledby="ed-conciergerie-titre">
-        <h2 id="ed-conciergerie-titre" className="ed-h2">Conciergerie</h2>
-        <p className="ed-conciergerie-dispo">{boutique.disponibilite}</p>
-        <p className="ed-conciergerie-texte">Une pointure, une taille, une pièce introuvable ? Écrivez-nous, nous répondons rapidement.</p>
-        <a className="ed-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">Écrire sur WhatsApp</a>
-        <p className="ed-numero">{boutique.whatsappAffiche}</p>
-        <p className="ed-reseaux">
+      <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
+        <p className="acc-c-surtitre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</p>
+        <h2 id="acc-conciergerie-titre" className="acc-c-titre">Une pièce <em>en tête</em> ?</h2>
+        <p className="acc-c-texte">Pointure, taille, modèle : écrivez-nous.</p>
+        <a className="acc-c-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+        <p className="acc-c-numero">{boutique.whatsappAffiche}</p>
+        <p className="acc-c-reseaux">
           <a href={boutique.tiktok} target="_blank" rel="noopener"><IconTikTok size={15} /> TikTok</a>
-          <span aria-hidden="true">·</span>
           <a href={boutique.snapchat} target="_blank" rel="noopener"><IconSnap size={15} /> Snapchat</a>
-          <span className="ed-pseudo">{boutique.pseudo}</span>
+          <span>{boutique.pseudo}</span>
         </p>
       </section>
     </main>
