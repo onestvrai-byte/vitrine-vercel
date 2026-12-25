@@ -142,51 +142,12 @@ function useCoffretDefilant(nbTuiles: number) {
 function Coffret({ refCoffret }: { refCoffret: Ref<HTMLSpanElement> }) {
   return (
     <span className="cof" ref={refCoffret} aria-hidden="true">
-      <svg className="cof-svg" viewBox="0 0 130 110" width="130" height="110">
-        <defs>
-          <linearGradient id="cofFace" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f9dde5" /><stop offset=".55" stopColor="#f1bfcd" /><stop offset="1" stopColor="#e3a2b5" />
-          </linearGradient>
-          <linearGradient id="cofCote" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#dc97ab" /><stop offset="1" stopColor="#c97d93" />
-          </linearGradient>
-          <linearGradient id="cofDessus" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff1f5" /><stop offset=".6" stopColor="#f8d3de" /><stop offset="1" stopColor="#efbccb" />
-          </linearGradient>
-          <linearGradient id="cofReflet" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id="cofSol" cx="50%" cy="50%" r="50%">
-            <stop offset="0" stopColor="#3c1e14" stopOpacity=".28" /><stop offset="1" stopColor="#3c1e14" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="cofHalo" cx="50%" cy="60%" r="50%">
-            <stop offset="0" stopColor="#fff6e8" stopOpacity=".95" /><stop offset="1" stopColor="#fff6e8" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <ellipse cx="63" cy="101" rx="54" ry="6" fill="url(#cofSol)" />
-        {/* intérieur, visible à l'ouverture */}
-        <polygon points="14,50 28,42 112,42 98,50" fill="#b9657f" />
-        <ellipse className="cof-halo" cx="63" cy="44" rx="44" ry="16" fill="url(#cofHalo)" />
-        {/* papier de soie qui dépasse quand le couvercle s'ouvre */}
-        <g className="cof-soie">
-          <path d="M26 48 C34 30 46 36 52 24 C58 34 66 28 74 20 C80 32 92 30 100 44 Z" fill="#fffaf3" />
-          <path d="M40 46 C48 34 56 38 63 28 C70 38 80 34 88 44 Z" fill="#f6ece0" />
-        </g>
-        {/* corps */}
-        <rect x="14" y="50" width="84" height="46" rx="1.5" fill="url(#cofFace)" />
-        <polygon points="98,50 112,42 112,88 98,96" fill="url(#cofCote)" />
-        <rect x="14" y="50" width="84" height="46" fill="url(#cofReflet)" opacity=".35" />
-        <line x1="98" y1="50" x2="98" y2="96" stroke="#c98196" strokeWidth=".6" />
-        {/* couvercle */}
-        <g className="cof-couv">
-          <polygon points="9,38 25,29 118,29 102,38" fill="url(#cofDessus)" />
-          <rect x="9" y="38" width="93" height="14" rx="1.5" fill="url(#cofFace)" />
-          <polygon points="102,38 118,29 118,43 102,52" fill="url(#cofCote)" />
-          <rect x="9" y="38" width="93" height="14" fill="url(#cofReflet)" opacity=".5" />
-          <rect x="9" y="48.4" width="93" height="1.4" fill="#b5674a" opacity=".8" />
-          <polygon points="102,48.4 118,39.4 118,40.8 102,49.8" fill="#9c5640" opacity=".8" />
-        </g>
-      </svg>
+      <span className="cof-ombre" />
+      <span className="cof-corps" />
+      <span className="cof-lueur" />
+      <span className="cof-couvercle">
+        <span className="cof-lisere" />
+      </span>
     </span>
   );
 }
