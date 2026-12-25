@@ -51,8 +51,16 @@ export function AccueilEditorial() {
     <main className="ed-page acc">
       <section className="acc-ouverture">
         <p className="ed-surtitre">Curation indépendante</p>
-        <h1 className="acc-titre">Choisir.<br />Prendre soin.<br /><em>Partager.</em></h1>
-        <p className="acc-chapo">{boutique.accroche}</p>
+        <h1 className="acc-titre">
+          <span className="acc-l">Demandez.</span>
+          <span className="acc-l">Recevez.</span>
+          <span className="acc-l"><em>Rayonnez.</em></span>
+        </h1>
+        <p className="acc-chapo">Des pièces choisies avec exigence, pour celles qui aiment les détails.</p>
+        <p className="acc-promesse">
+          <span className="acc-promesse-point" aria-hidden="true" />
+          <span className="acc-promesse-texte"><span>Une pièce en tête ?</span><em>Je m'occupe du reste, 24h/24.</em></span>
+        </p>
       </section>
 
 
@@ -74,8 +82,8 @@ export function AccueilEditorial() {
 
       <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
         <span className="acc-badge acc-badge-sombre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</span>
-        <h2 id="acc-conciergerie-titre" className="acc-c-titre">Une pièce <em>en tête</em> ?</h2>
-        <p className="acc-c-texte">Pointure, taille, modèle : écrivez-nous.</p>
+        <h2 id="acc-conciergerie-titre" className="acc-c-titre">À votre <em>écoute</em>.</h2>
+        <p className="acc-c-texte">Pointure, taille, modèle : écrivez-moi.</p>
         <div className="acc-c-actions">
           <a className="acc-c-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">
             <IconWhatsApp size={18} /> Écrire sur WhatsApp

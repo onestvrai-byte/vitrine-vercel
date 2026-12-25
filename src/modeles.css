@@ -710,3 +710,26 @@ html:not([data-modele="classique"]) .sig-embleme { perspective: 220px; }
 html:not([data-modele="classique"]) .sig-embleme.tourne svg.mmeh { animation: cheval-tour 0.9s cubic-bezier(0.45, 0, 0.2, 1); transform-origin: 50% 50%; }
 .nav-signature .sig-embleme.tourne svg.mmeh { animation-delay: .22s; animation-fill-mode: both; }
 @media (prefers-reduced-motion: reduce) { html:not([data-modele="classique"]) .sig-embleme.tourne svg.mmeh { animation: none; } }
+
+/* Ouverture « Demandez. Recevez. Rayonnez. » : repère Mme H, titre en cascade, promesse conciergerie */
+.acc-surtitre { gap: 8px; align-items: center; }
+.acc-sur-mmeh { font-family: "Vitrine Script", cursive; font-size: 1.05rem; letter-spacing: 0; text-transform: none; color: #3d2430; line-height: 1; margin: -2px 0; }
+.acc-titre { display: flex; flex-direction: column; }
+.acc-l { display: block; animation: acc-monte .9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.acc-l:nth-child(1) { animation-delay: .05s; }
+.acc-l:nth-child(2) { animation-delay: .18s; padding-left: .55em; }
+.acc-l:nth-child(3) { animation-delay: .31s; padding-left: 1.1em; }
+.acc-chapo { margin-top: var(--e3); font-size: 1rem; line-height: 1.5; color: var(--texte); max-width: 28ch; animation: acc-monte .9s cubic-bezier(0.22, 1, 0.36, 1) .42s both; }
+.acc-promesse {
+  margin-top: var(--e3); padding-top: var(--e2); border-top: 1px solid var(--bord); max-width: 30ch;
+  display: flex; gap: 10px; align-items: baseline; font-size: 0.86rem; color: var(--gris);
+  animation: acc-monte .9s cubic-bezier(0.22, 1, 0.36, 1) .52s both;
+}
+.acc-promesse em { font-family: var(--ed-serif); font-style: italic; font-size: 1.05rem; color: var(--terracotta); }
+.acc-promesse-point { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #e9a3b8; box-shadow: 0 0 0 4px rgba(233, 163, 184, .25); transform: translateY(-1px); animation: acc-pouls 2.6s ease-in-out infinite; }
+@keyframes acc-pouls { 0%, 100% { box-shadow: 0 0 0 3px rgba(233, 163, 184, .28); } 50% { box-shadow: 0 0 0 7px rgba(233, 163, 184, 0); } }
+@media (prefers-reduced-motion: reduce) { .acc-l, .acc-chapo, .acc-promesse, .acc-promesse-point { animation: none !important; } }
+.acc-promesse { border-top: 0; padding-top: 0; margin-top: var(--e4); max-width: none; align-items: center; gap: 14px; }
+.acc-promesse-texte { display: flex; flex-direction: column; gap: 2px; }
+.acc-promesse-texte em { font-size: 1.2rem; line-height: 1.15; }
+.acc-promesse-point { transform: none; }
