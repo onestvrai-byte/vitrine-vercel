@@ -39,7 +39,7 @@ function Tuile({ href, numero, nom, detail, photo, large, ton, ordre }: {
   );
 }
 
-const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "papier", "sable"];
+const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "argile", "papier"];
 
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
