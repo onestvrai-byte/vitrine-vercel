@@ -51,7 +51,7 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
       <nav className="nav-tiroir" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
         <div className="nav-haut">
           <span className="nav-signature">
-            <Cheval size={38} />
+            <span key={ouvert ? "ouvert" : "ferme"} className={"sig-embleme" + (ouvert ? " tourne" : "")}><Cheval size={38} /></span>
             <span className="sig-filet" aria-hidden="true" />
             <span className="nav-sig-texte">
               <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>

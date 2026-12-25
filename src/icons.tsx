@@ -83,30 +83,26 @@ export const Eventail = ({ size = 44 }: { size?: number }) => (
 );
 
 /* Emblème « cheval » en relief (variantes Éditorial / Portfolio) : pur-sang au pas, dessin original,
-   rendu émaillé (dégradés, reflets, ombre portée) sur un médaillon ivoire bombé. Aucun logo ni modèle de marque.
+   rendu émaillé (dégradés, reflets, ombre portée) posé librement, sans médaillon. Aucun logo ni modèle de marque.
    FINITIONS.bronze est prêt si l'on veut changer de couleur : passer finition="bronze". */
 const FINITIONS = {
   turquoise: { clair: "#8fe3ec", milieu: "#1fa3b8", fonce: "#0b5f6e", loin: "#0a4f5c", criniere: "#0a4652" },
   bronze: { clair: "#f3d39a", milieu: "#b07a3c", fonce: "#5b3716", loin: "#4a2c12", criniere: "#3a220d" },
 };
-export const Cheval = ({ size = 44, finition = "turquoise" }: { size?: number; finition?: keyof typeof FINITIONS }) => {
+export const Cheval = ({ size = 44, finition = "bronze" }: { size?: number; finition?: keyof typeof FINITIONS }) => {
   const k = useId().replace(/[^a-zA-Z0-9]/g, "");
   const c = FINITIONS[finition];
   const u = (n: string) => `url(#${n}${k})`;
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="cheval">
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="cheval" style={{ overflow: "visible" }}>
       <defs>
-        <radialGradient id={`d${k}`} cx="38%" cy="30%" r="75%"><stop offset="0" stopColor="#fffdf9" /><stop offset=".6" stopColor="#f1e8dc" /><stop offset="1" stopColor="#d9cab6" /></radialGradient>
         <radialGradient id={`b${k}`} gradientUnits="userSpaceOnUse" cx="24" cy="15" r="24"><stop offset="0" stopColor={c.clair} /><stop offset=".45" stopColor={c.milieu} /><stop offset="1" stopColor={c.fonce} /></radialGradient>
         <filter id={`o${k}`} x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx=".5" dy="1.1" stdDeviation=".7" floodColor="#2b1d12" floodOpacity=".4" /></filter>
         <filter id={`f${k}`}><feGaussianBlur stdDeviation=".55" /></filter>
         <filter id={`s${k}`}><feGaussianBlur stdDeviation="1" /></filter>
         <clipPath id={`c${k}`}><path d="M41.40 17.20 C41.22 16.57 40.83 15.63 40.40 14.80 C39.97 13.97 39.33 12.97 38.80 12.20 C38.27 11.43 37.67 10.72 37.20 10.20 C36.73 9.68 36.33 9.73 36.00 9.10 C35.67 8.47 35.45 6.35 35.20 6.40 C34.95 6.45 34.80 8.57 34.50 9.40 C34.20 10.23 33.88 10.50 33.40 11.40 C32.92 12.30 32.40 13.50 31.60 14.80 C30.80 16.10 29.70 18.33 28.60 19.20 C27.50 20.07 26.27 19.85 25.00 20.00 C23.73 20.15 22.30 20.17 21.00 20.10 C19.70 20.03 18.30 19.52 17.20 19.60 C16.10 19.68 15.10 20.07 14.40 20.60 C13.70 21.13 13.25 21.97 13.00 22.80 C12.75 23.63 12.75 24.67 12.90 25.60 C13.05 26.53 13.63 27.57 13.90 28.40 C14.17 29.23 14.52 29.93 14.50 30.60 C14.48 31.27 13.90 31.60 13.80 32.40 C13.70 33.20 13.88 34.40 13.90 35.40 C13.92 36.40 13.97 37.72 13.90 38.40 C13.83 39.08 13.32 39.30 13.50 39.50 C13.68 39.70 14.72 39.82 15.00 39.60 C15.28 39.38 15.15 38.97 15.20 38.20 C15.25 37.43 15.23 35.93 15.30 35.00 C15.37 34.07 15.35 33.50 15.60 32.60 C15.85 31.70 16.30 30.38 16.80 29.60 C17.30 28.82 17.70 28.05 18.60 27.90 C19.50 27.75 20.90 28.60 22.20 28.70 C23.50 28.80 25.40 28.57 26.40 28.50 C27.40 28.43 27.80 27.82 28.20 28.30 C28.60 28.78 28.65 30.35 28.80 31.40 C28.95 32.45 29.03 33.43 29.10 34.60 C29.17 35.77 29.25 37.58 29.20 38.40 C29.15 39.22 28.60 39.30 28.80 39.50 C29.00 39.70 30.12 39.82 30.40 39.60 C30.68 39.38 30.48 39.07 30.50 38.20 C30.52 37.33 30.48 35.60 30.50 34.40 C30.52 33.20 30.45 32.00 30.60 31.00 C30.75 30.00 31.00 29.17 31.40 28.40 C31.80 27.63 32.57 27.23 33.00 26.40 C33.43 25.57 33.72 24.37 34.00 23.40 C34.28 22.43 34.47 21.40 34.70 20.60 C34.93 19.80 35.12 19.05 35.40 18.60 C35.68 18.15 36.00 17.93 36.40 17.90 C36.80 17.87 37.33 18.22 37.80 18.40 C38.27 18.58 38.73 18.85 39.20 19.00 C39.67 19.15 40.22 19.37 40.60 19.30 C40.98 19.23 41.37 18.95 41.50 18.60 C41.63 18.25 41.58 17.83 41.40 17.20 Z" /></clipPath>
       </defs>
-      <circle cx="24" cy="24.6" r="22.4" fill="#3a2a1d" opacity=".18" filter={u("s")} />
-      <circle cx="24" cy="24" r="22.4" fill={u("d")} stroke="#c9b79f" strokeWidth=".6" />
-      <circle cx="24" cy="24" r="20.6" fill="none" stroke="#c9b79f" strokeWidth=".3" opacity=".7" />
-      <g transform="translate(-1.2 -1.4) scale(1.05)">
+      <g transform="translate(-8.63 -6.29) scale(1.3)">
         <ellipse cx="24" cy="40.2" rx="12.5" ry="1.3" fill="#2b1d12" opacity=".28" filter={u("s")} />
         <g filter={u("o")}>
           <path fill={c.loin} d="M36.40 9.60 C36.30 9.12 36.80 6.95 37.00 7.00 C37.20 7.05 37.70 9.47 37.60 9.90 C37.50 10.33 36.50 10.08 36.40 9.60 Z" />
