@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useCallback, useState } from "react";
 import { boutique, categories, type Article } from "../data/catalogue";
 import { FournisseurArticles, useArticles } from "./donnees";
 import Admin from "./Admin";
@@ -6,6 +6,7 @@ import { BarreRecherche, PageRecherche } from "./Recherche";
 import { PagePhoto } from "./RecherchePhoto";
 import { SelecteurModele, useModele } from "./modele";
 import { AccueilEditorial, TiroirRecherche } from "./Editorial";
+import { TiroirNavigation } from "./TiroirNavigation";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
@@ -38,18 +39,21 @@ const messageArticle = (a: Article) => boutique.messageArticle.replace("{article
 let dernierTour = 0;
 const DUREE_TOUR = 900; // ms, à garder identique à l'animation CSS
 
-function Signature() {
+function Signature({ onAppui }: { onAppui?: () => void }) {
   // un nouveau numéro relance l'animation à chaque appui
   const [tour, setTour] = useState(() => (Date.now() - dernierTour < DUREE_TOUR ? 1 : 0));
 
   const appuyer = () => {
-    dernierTour = Date.now();
     setTour((t) => t + 1);
-    aller("/");
+    if (onAppui) { onAppui(); return; } // modèles Éditorial / Portfolio : ouvre le menu
+    dernierTour = Date.now();
+    aller("/"); // modèle Classique (v1) : retour à l'accueil
   };
 
   return (
-    <button className="signature" onClick={appuyer} aria-label={`${boutique.pseudo}, accueil`}>
+    <button className="signature" onClick={appuyer}
+      aria-label={onAppui ? `${boutique.pseudo}, ouvrir le menu` : `${boutique.pseudo}, accueil`}
+      aria-haspopup={onAppui ? "dialog" : undefined}>
       <span key={tour} className={"sig-embleme" + (tour > 0 ? " tourne" : "")}><Eventail /></span>
       <span className="sig-filet" aria-hidden="true" />
       <span className="sig-texte">
@@ -63,13 +67,17 @@ function Signature() {
 function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
   const modele = useModele();
   const [tiroir, setTiroir] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const avecMenu = modele !== "classique";
+  const fermerMenu = useCallback(() => setMenu(false), []);
+  const fermerTiroir = useCallback(() => setTiroir(false), []);
   return (
     <>
     <header className={"entete" + (avecRetour ? " avec-retour" : "")}>
       {avecRetour && (
         <button className="entete-retour" onClick={retour} aria-label="Retour"><IconRetour size={22} /></button>
       )}
-      <Signature />
+      <Signature onAppui={avecMenu ? () => setMenu(true) : undefined} />
       {modele === "frame" ? (
         <button className="entete-loupe" onClick={() => setTiroir(true)} aria-label="Rechercher">
           <IconLoupe size={21} />
@@ -83,7 +91,8 @@ function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
         <IconWhatsApp size={22} />
       </a>
     </header>
-    <TiroirRecherche ouvert={tiroir} onFermer={() => setTiroir(false)} />
+    <TiroirRecherche ouvert={tiroir} onFermer={fermerTiroir} />
+    {avecMenu && <TiroirNavigation ouvert={menu} onFermer={fermerMenu} />}
     </>
   );
 }

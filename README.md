@@ -44,6 +44,8 @@ Le site a trois modèles visuels (les fonctions sont identiques) :
 - **B · Portfolio** : contrasté, fond sombre, esprit galerie.
 - **Classique (v1)** : le modèle d'origine, inchangé.
 
+**Menu latéral** (modèles Éditorial et Portfolio) : un appui sur la signature en haut à gauche ouvre le tiroir de navigation (rayons, sous-catégories, marques, Retours clients, contact). En modèle Classique (v1), la signature ramène simplement à l'accueil, comme avant.
+
 **Changer le modèle de tout le monde** : dans `src/modele.tsx`, modifiez `MODELE_PAR_DEFAUT` (`"frame"`, `"portfolio"` ou `"classique"`), puis `git add .`, `git commit -m "Modele"`, `git push`.
 
 **Comparer les modèles (développement / préprod uniquement)** : le sélecteur n'apparaît jamais en production.
@@ -54,7 +56,7 @@ Le site a trois modèles visuels (les fonctions sont identiques) :
 
 ```bash
 git checkout backup/vitrine-v1 -- .
-git rm -r src/modele.tsx src/modeles.css src/Editorial.tsx src/polices
+git rm -r src/modele.tsx src/modeles.css src/Editorial.tsx src/TiroirNavigation.tsx src/polices
 git commit -m "Retour au modele v1"
 git push
 ```
