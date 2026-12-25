@@ -44,15 +44,14 @@ const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "p
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
 
-  const couverture = articles.find((a) => a.photos[0]);
   const photosRayons = useMemo(() => {
     const res: Record<string, string | undefined> = {};
     for (const id of ORDRE_RAYONS) {
-      const a = articles.find((x) => x.categorie === id && x.photos[0] && x.photos[0] !== couverture?.photos[0]);
+      const a = articles.find((x) => x.categorie === id && x.photos[0]);
       res[id] = a?.photos[0];
     }
     return res;
-  }, [articles, couverture]);
+  }, [articles]);
 
   const pluriel = (n: number, mot: string) => (n > 0 ? `${n} ${mot}${n > 1 ? "s" : ""}` : undefined);
 
@@ -64,15 +63,6 @@ export function AccueilEditorial() {
         <p className="acc-chapo">{boutique.accroche}</p>
       </section>
 
-      {couverture && (
-        <a className="acc-une" href={`#/a/${couverture.id}`}>
-          <img src={couverture.photos[0]} alt={couverture.titre} decoding="async" />
-          <span className="acc-une-legende">
-            <span>{couverture.titre}</span>
-            {couverture.marque && <span className="acc-une-marque">{couverture.marque}</span>}
-          </span>
-        </a>
-      )}
 
       <header className="acc-entete">
         <span className="acc-badge">Les rayons</span>
