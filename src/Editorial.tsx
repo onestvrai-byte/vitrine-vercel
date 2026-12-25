@@ -58,7 +58,6 @@ export function AccueilEditorial() {
 
       <header className="acc-entete">
         <span className="acc-badge">Les rayons</span>
-        <h2 className="acc-h2">Par où commencer ?</h2>
       </header>
       <section className="acc-grille" aria-label="Les rayons">
         {ORDRE_RAYONS.map((id, i) => {
