@@ -5,7 +5,7 @@ import Admin from "./Admin";
 import { BarreRecherche, PageRecherche } from "./Recherche";
 import { PagePhoto } from "./RecherchePhoto";
 import { SelecteurModele, useModele } from "./modele";
-import { AccueilEditorial, FiltresEditoriaux, TiroirRecherche, descriptionRayon } from "./Editorial";
+import { AccueilEditorial, CarteEditoriale, FiltresEditoriaux, TiroirRecherche, descriptionRayon } from "./Editorial";
 import { TiroirNavigation } from "./TiroirNavigation";
 import Galerie from "./Galerie";
 import {
@@ -283,7 +283,9 @@ function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId:
         </>)}
 
         {liste.length ? (
-          <div className="grille cartes">{liste.map((a) => <CarteArticle key={a.id} a={a} />)}</div>
+          modele === "frame"
+            ? <div className="ed-cartes">{liste.map((a, i) => <CarteEditoriale key={a.id} a={a} i={i} />)}</div>
+            : <div className="grille cartes">{liste.map((a) => <CarteArticle key={a.id} a={a} />)}</div>
         ) : modele === "frame" ? (
           <div className="ed-vide">
             <p className="ed-vide-titre">{marque || sous ? "Rien pour ce choix, pour l'instant." : "Les premières pièces arrivent."}</p>

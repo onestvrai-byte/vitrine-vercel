@@ -194,3 +194,25 @@ export function TiroirRecherche({ ouvert, onFermer }: { ouvert: boolean; onFerme
 }
 
 export type { Article };
+
+/* Carte article des variantes éditoriales : grande photo sans pastille, la deuxième photo apparaît
+   en fondu au survol, puis marque en petites capitales, titre en italique et prix discret. */
+export function CarteEditoriale({ a, i = 0 }: { a: Article; i?: number }) {
+  const cat = categories.find((c) => c.id === a.categorie);
+  const sous = cat?.sousCategories.find((s) => s.id === a.sousCategorie);
+  const surtitre = a.marque || sous?.nom || cat?.nom;
+  return (
+    <a className="ed-carte" href={`#/a/${a.id}`} style={{ ["--i" as string]: Math.min(i, 8) }}>
+      <span className="ed-carte-photo">
+        <img src={a.photos[0]} alt={a.titre} loading="lazy" decoding="async" />
+        {a.photos[1] && <img className="ed-carte-photo-2" src={a.photos[1]} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
+        {a.disponible === false && <span className="ed-carte-etat">Sur commande</span>}
+      </span>
+      <span className="ed-carte-infos">
+        {surtitre && <span className="ed-carte-marque">{surtitre}</span>}
+        <span className="ed-carte-titre">{a.titre}</span>
+        <span className="ed-carte-prix">{a.prix || "Prix sur demande"}</span>
+      </span>
+    </a>
+  );
+}
