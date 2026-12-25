@@ -5,7 +5,7 @@ import Admin from "./Admin";
 import { BarreRecherche, PageRecherche } from "./Recherche";
 import { PagePhoto } from "./RecherchePhoto";
 import { SelecteurModele, useModele } from "./modele";
-import { AccueilEditorial, TiroirRecherche } from "./Editorial";
+import { AccueilEditorial, FiltresEditoriaux, TiroirRecherche } from "./Editorial";
 import { TiroirNavigation } from "./TiroirNavigation";
 import Galerie from "./Galerie";
 import {
@@ -70,10 +70,18 @@ function EnTete({ avecRetour }: { titre?: string; avecRetour?: boolean }) {
   const [menu, setMenu] = useState(false);
   const avecMenu = modele !== "classique";
   const fermerMenu = useCallback(() => setMenu(false), []);
+  const [defile, setDefile] = useState(false);
+  useEffect(() => {
+    if (!avecMenu) return; // modèle Classique (v1) : en-tête inchangé
+    const maj = () => setDefile(window.scrollY > 8);
+    maj();
+    window.addEventListener("scroll", maj, { passive: true });
+    return () => window.removeEventListener("scroll", maj);
+  }, [avecMenu]);
   const fermerTiroir = useCallback(() => setTiroir(false), []);
   return (
     <>
-    <header className={"entete" + (avecRetour ? " avec-retour" : "")}>
+    <header className={"entete" + (avecRetour ? " avec-retour" : "") + (defile ? " defile" : "")}>
       {avecRetour && (
         <button className="entete-retour" onClick={retour} aria-label="Retour"><IconRetour size={22} /></button>
       )}
@@ -240,6 +248,7 @@ function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId:
   }, [categorieId, marqueInitiale, sousInitiale]);
 
   const { articles, chargement } = useArticles();
+  const modele = useModele();
   const cat = categories.find((c) => c.id === categorie);
   const liste = useMemo(
     () => articles.filter((a) =>
@@ -252,6 +261,13 @@ function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId:
       <EnTete titre={cat?.nom ?? "Catalogue"} avecRetour />
       <main className="page">
         <h1 className="grand-titre">{cat?.nom ?? "Tout le catalogue"}</h1>
+        {modele === "frame" && cat ? (
+          <>
+            <p className="sous-titre">{cat.description}</p>
+            <FiltresEditoriaux cat={cat} marque={marque} setMarque={setMarque} sous={sous} setSous={setSous} />
+            <p className="ed-compte-liste">{chargement ? "Chargement…" : liste.length ? `${liste.length} pièce${liste.length > 1 ? "s" : ""}` : ""}</p>
+          </>
+        ) : (<>
         <p className="sous-titre">{chargement ? "Chargement…" : liste.length ? `${liste.length} article${liste.length > 1 ? "s" : ""}` : "Nouveautés en préparation"}</p>
 
         <Filtres titre="Catégorie" options={categories.map((c) => ({ id: c.id, nom: c.nom }))}
@@ -263,9 +279,21 @@ function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId:
           <Filtres titre="Sous-catégorie" options={cat.sousCategories.map((s) => ({ id: s.id as string, nom: s.nom, couleur: s.couleur }))}
             valeur={sous} onChange={setSous} />
         )}
+        </>)}
 
         {liste.length ? (
           <div className="grille cartes">{liste.map((a) => <CarteArticle key={a.id} a={a} />)}</div>
+        ) : modele === "frame" ? (
+          <div className="ed-vide">
+            <p className="ed-vide-titre">{marque || sous ? "Rien pour ce choix, pour l'instant." : "Les premières pièces arrivent."}</p>
+            <p className="ed-vide-texte">{marque || sous
+              ? "D'autres arrivages sont en route. Dites-nous ce que vous cherchez : nous vous prévenons dès qu'une pièce correspond."
+              : "Ce rayon se remplit au fil des arrivages. Dites-nous ce que vous cherchez, nous vous répondons personnellement."}</p>
+            <a className="ed-lien" target="_blank" rel="noopener"
+              href={lienWhatsApp(cat ? `Bonjour, je cherche une pièce dans le rayon « ${cat.nom} »${marque ? ` (${marque})` : ""}.` : "Bonjour, quelles pièces avez-vous en ce moment ?")}>
+              Nous écrire sur WhatsApp <span aria-hidden="true">→</span>
+            </a>
+          </div>
         ) : (
           <div className="vide">
             <p>Les pièces de cette sélection arrivent bientôt.</p>

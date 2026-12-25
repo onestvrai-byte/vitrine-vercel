@@ -1,119 +1,192 @@
-/* Modèle A · Éditorial — accueil façon plaquette / magazine.
+/* Modèle A · Éditorial — direction « maison / magazine ».
+   Principes : une seule voix typographique d'affichage, beaucoup d'air, peu d'éléments
+   par écran, aucune pastille ni carte « outil », la photo quand elle existe, sinon la typographie.
    Utilisé seulement quand le modèle « frame » est actif : l'accueil Classique (v1) reste intact. */
-import { useEffect, useMemo } from "react";
-import { boutique, categories, type Article } from "../data/catalogue";
+import { useEffect, useMemo, useState } from "react";
+import { boutique, categories, type Article, type Categorie } from "../data/catalogue";
 import { useArticles } from "./donnees";
-import { Eventail, IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
+import { IconFermer, IconSnap, IconTikTok } from "./icons";
 import { BarreRecherche, lienRecherche } from "./Recherche";
 import { BoutonPhoto } from "./RecherchePhoto";
 
+export const ORDRE_RAYONS = ["chaussures", "sacs", "autres", "pret-a-porter"];
 const wa = (message?: string) =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 
-/* Teintes des cartes de rayons (crème, sable, terracotta douce) */
-const TEINTES: Record<string, string> = {
-  chaussures: "terracotta",
-  sacs: "sable",
-  autres: "lin",
-  "pret-a-porter": "argile",
-};
-
-function derniereParCategorie(articles: Article[]): Record<string, Article | undefined> {
-  const res: Record<string, Article | undefined> = {};
-  for (const a of articles) if (!res[a.categorie] && a.photos[0]) res[a.categorie] = a;
-  return res;
-}
-
-function CarteRayon({ id, numero, grande, large }: { id: string; numero: string; grande?: boolean; large?: boolean }) {
-  const { articles } = useArticles();
-  const cat = categories.find((c) => c.id === id);
-  const photo = useMemo(() => derniereParCategorie(articles)[id]?.photos[0], [articles, id]);
-  const nb = articles.filter((a) => a.categorie === id).length;
-  if (!cat) return null;
+/* Entrée du sommaire : photo de la dernière pièce si elle existe, sinon composition typographique */
+function Entree({ cat, numero, photo, nb }: { cat: Categorie; numero: string; photo?: string; nb: number }) {
   return (
-    <a href={`#/c/${cat.id}`} className={`ed-rayon ed-${TEINTES[id] ?? "lin"}${grande ? " ed-grande" : ""}${large ? " ed-large" : ""}${photo ? " ed-avec-photo" : ""}`}>
-      {photo && <img src={photo} alt="" loading="lazy" />}
-      <span className="ed-rayon-haut">
-        <span className="ed-num">N°{numero}</span>
-        <span className="ed-compte">{nb ? `${nb} pièce${nb > 1 ? "s" : ""}` : "Bientôt"}</span>
+    <a href={`#/c/${cat.id}`} className={"ed-entree" + (photo ? " ed-entree-photo" : "")}>
+      {photo && (
+        <span className="ed-entree-visuel"><img src={photo} alt="" loading="lazy" decoding="async" /></span>
+      )}
+      <span className="ed-entree-num">{numero}</span>
+      <span className="ed-entree-corps">
+        <span className="ed-entree-nom">{cat.nom}</span>
+        <span className="ed-entree-desc">{cat.description}{nb > 0 ? ` — ${nb} pièce${nb > 1 ? "s" : ""}` : ""}</span>
       </span>
-      <span className="ed-rayon-bas">
-        <span className="ed-rayon-titre">{cat.nom}</span>
-        <span className="ed-rayon-desc">{cat.description}</span>
-        <span className="ed-lien">Découvrir <span aria-hidden="true">→</span></span>
-      </span>
+      <span className="ed-entree-fleche" aria-hidden="true">→</span>
     </a>
   );
 }
 
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
+
+  // La couverture prend la pièce la plus récente ; chaque rayon prend sa propre pièce la plus récente
+  // (sans répéter la photo de couverture)
   const couverture = articles.find((a) => a.photos[0]);
-  const photosRetours = retours.flatMap((r) => r.photos?.length ? r.photos : r.capture ? [r.capture] : []).slice(0, 3);
-  const nbSelection = articles.filter((a) => a.selectionWhatsApp).length;
+  const photosRayons = useMemo(() => {
+    const res: Record<string, string | undefined> = {};
+    for (const id of ORDRE_RAYONS) {
+      const a = articles.find((x) => x.categorie === id && x.photos[0] && x.id !== couverture?.id)
+        ?? articles.find((x) => x.categorie === id && x.photos[0]);
+      res[id] = a && a.photos[0] !== couverture?.photos[0] ? a.photos[0] : undefined;
+    }
+    return res;
+  }, [articles, couverture]);
+
+  const rayon = (id: string, i: number) => {
+    const cat = categories.find((c) => c.id === id);
+    if (!cat) return null;
+    return <Entree key={id} cat={cat} numero={String(i + 1).padStart(2, "0")} photo={photosRayons[id]}
+      nb={articles.filter((a) => a.categorie === id).length} />;
+  };
+
+  const dernierRetour = retours.find((r) => r.texte);
+  const photosRetours = retours.flatMap((r) => (r.photos?.length ? r.photos : r.capture ? [r.capture] : [])).slice(0, 3);
 
   return (
     <main className="ed-page">
-      {/* Couverture */}
-      <section className="ed-couverture">
-        <div className="ed-couverture-texte">
-          <p className="ed-kicker">{boutique.slogan}</p>
-          <h1 className="ed-titre">
-            Choisir.<br />Prendre soin.<br /><em>Partager.</em>
-          </h1>
-          <p className="ed-intro">{boutique.accroche} Disponible {boutique.disponibilite.replace("Disponible ", "").toLowerCase()}, sur WhatsApp.</p>
-        </div>
-        <a className={"ed-couverture-visuel" + (couverture ? " ed-avec-photo" : "")} href={couverture ? `#/a/${couverture.id}` : "#/c/chaussures"}>
-          {couverture
-            ? <img src={couverture.photos[0]} alt={couverture.titre} />
-            : <span className="ed-embleme"><Eventail size={132} /></span>}
-          <span className="ed-legende">{couverture ? couverture.titre : `${boutique.pseudo} · la sélection du moment`}</span>
+      {/* Ouverture */}
+      <section className="ed-ouverture">
+        <p className="ed-surtitre">Curation indépendante</p>
+        <h1 className="ed-titre">Choisir.<br />Prendre soin.<br /><em>Partager.</em></h1>
+        <p className="ed-chapo">{boutique.accroche}</p>
+        {couverture && (
+          <a className="ed-une" href={`#/a/${couverture.id}`}>
+            <span className="ed-une-visuel"><img src={couverture.photos[0]} alt={couverture.titre} decoding="async" /></span>
+            <span className="ed-une-legende">
+              <span>{couverture.titre}</span>
+              {couverture.marque && <span className="ed-une-marque">{couverture.marque}</span>}
+            </span>
+          </a>
+        )}
+      </section>
+
+      {/* Sommaire des rayons — partie 1 */}
+      <section className="ed-sommaire" aria-labelledby="ed-sommaire-titre">
+        <h2 id="ed-sommaire-titre" className="ed-h2">Les rayons</h2>
+        {ORDRE_RAYONS.slice(0, 2).map((id, i) => rayon(id, i))}
+      </section>
+
+      {/* Retours clients — légèrement mis en avant : bande pleine largeur, ton sable */}
+      <section className="ed-retours" aria-labelledby="ed-retours-titre">
+        <span className="ed-filet" aria-hidden="true" />
+        <p className="ed-surtitre">Avis &amp; preuves</p>
+        <h2 id="ed-retours-titre" className="ed-retours-titre"><em>Retours</em> clients</h2>
+        {dernierRetour ? (
+          <blockquote className="ed-citation">
+            « {dernierRetour.texte} »
+            {(dernierRetour.prenom || dernierRetour.ville) && (
+              <cite>{[dernierRetour.prenom, dernierRetour.ville].filter(Boolean).join(", ")}</cite>
+            )}
+          </blockquote>
+        ) : (
+          <p className="ed-retours-texte">Tailles, qualité, déballages en boîte et dustbag : ce que nos clients en disent, en images.</p>
+        )}
+        {photosRetours.length > 0 && (
+          <span className="ed-retours-photos">
+            {photosRetours.map((p) => <img key={p} src={p} alt="" loading="lazy" decoding="async" />)}
+          </span>
+        )}
+        <a className="ed-lien" href="#/retours">
+          {retours.length ? `Lire les ${retours.length} retour${retours.length > 1 ? "s" : ""}` : "Découvrir les retours"} <span aria-hidden="true">→</span>
         </a>
       </section>
 
-      {/* Sommaire des rayons */}
-      <p className="ed-rubrique">Les rayons</p>
-      <div className="ed-rayons">
-        <CarteRayon id="chaussures" numero="01" grande />
-        <CarteRayon id="sacs" numero="02" large />
-        <a href="#/retours" className="ed-retours">
-          <span className="ed-kicker">Avis &amp; preuves</span>
-          <span className="ed-retours-titre"><em>Retours</em> clients</span>
-          <span className="ed-rayon-desc">Tailles, qualité, déballages en boîte et dustbag{retours.length ? ` — ${retours.length} retour${retours.length > 1 ? "s" : ""}` : ""}.</span>
-          {photosRetours.length > 0 && (
-            <span className="ed-retours-photos">
-              {photosRetours.map((p) => <img key={p} src={p} alt="" loading="lazy" />)}
-            </span>
-          )}
-          <span className="ed-lien">Lire les retours <span aria-hidden="true">→</span></span>
-        </a>
-        <CarteRayon id="autres" numero="03" />
-        <CarteRayon id="pret-a-porter" numero="04" />
-      </div>
+      {/* Sommaire des rayons — partie 2 */}
+      <section className="ed-sommaire ed-sommaire-suite" aria-label="Autres rayons">
+        {ORDRE_RAYONS.slice(2).map((id, i) => rayon(id, i + 2))}
+      </section>
 
-      {/* Sélection WhatsApp */}
-      <a href="#/selection" className="ed-whatsapp-carte">
-        <span className="ed-kicker">Envoyée en priorité</span>
-        <span className="ed-wa-titre">La <em>Sélection</em> WhatsApp</span>
-        <span className="ed-rayon-desc">{nbSelection ? `${nbSelection} pièce${nbSelection > 1 ? "s" : ""} du moment, réservées à nos contacts.` : "Les nouveautés, partagées d'abord avec nos contacts."}</span>
-        <span className="ed-lien">Voir la sélection <span aria-hidden="true">→</span></span>
-      </a>
-
-      {/* Colophon : disponibilité, contact, réseaux */}
-      <section className="ed-colophon">
-        <div>
-          <p className="ed-kicker"><span className="pastille-verte" /> {boutique.disponibilite}</p>
-          <p className="ed-colophon-texte">Une question, une pointure, une pièce introuvable ? Écrivez-nous : nous répondons rapidement.</p>
-        </div>
-        <a className="ed-bouton" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">
-          <IconWhatsApp size={20} /> Écrire sur WhatsApp
-        </a>
-        <div className="ed-reseaux">
-          <a href={boutique.tiktok} target="_blank" rel="noopener"><IconTikTok size={18} /> TikTok {boutique.pseudo}</a>
-          <a href={boutique.snapchat} target="_blank" rel="noopener"><IconSnap size={18} /> Snapchat {boutique.pseudo}</a>
-        </div>
+      {/* Conciergerie : contact unique, calme */}
+      <section className="ed-conciergerie" aria-labelledby="ed-conciergerie-titre">
+        <h2 id="ed-conciergerie-titre" className="ed-h2">Conciergerie</h2>
+        <p className="ed-conciergerie-dispo">{boutique.disponibilite}</p>
+        <p className="ed-conciergerie-texte">Une pointure, une taille, une pièce introuvable ? Écrivez-nous, nous répondons rapidement.</p>
+        <a className="ed-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+        <p className="ed-numero">{boutique.whatsappAffiche}</p>
+        <a className="ed-lien" href="#/selection">Recevoir les nouveautés en priorité <span aria-hidden="true">→</span></a>
+        <p className="ed-reseaux">
+          <a href={boutique.tiktok} target="_blank" rel="noopener"><IconTikTok size={15} /> TikTok</a>
+          <span aria-hidden="true">·</span>
+          <a href={boutique.snapchat} target="_blank" rel="noopener"><IconSnap size={15} /> Snapchat</a>
+          <span className="ed-pseudo">{boutique.pseudo}</span>
+        </p>
       </section>
     </main>
+  );
+}
+
+/* Filtres épurés pour les pages de rayon : sous-catégories en onglets,
+   marques dans une feuille qui monte du bas de l'écran (bottom sheet). */
+export function FiltresEditoriaux({ cat, marque, setMarque, sous, setSous }: {
+  cat: Categorie; marque: string | null; setMarque: (m: string | null) => void; sous: string | null; setSous: (s: string | null) => void;
+}) {
+  const [feuille, setFeuille] = useState(false);
+  useEffect(() => {
+    if (!feuille) return;
+    const clavier = (e: KeyboardEvent) => { if (e.key === "Escape") setFeuille(false); };
+    window.addEventListener("keydown", clavier);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", clavier); document.body.style.overflow = ""; };
+  }, [feuille]);
+
+  return (
+    <div className="ed-filtres">
+      {cat.sousCategories.length > 0 && (
+        <div className="ed-onglets" role="tablist" aria-label="Sous-catégories">
+          <button role="tab" aria-selected={sous === null} className={sous === null ? "actif" : ""} onClick={() => setSous(null)}>Tout</button>
+          {cat.sousCategories.map((s) => (
+            <button key={s.id} role="tab" aria-selected={sous === s.id} className={sous === s.id ? "actif" : ""} onClick={() => setSous(sous === s.id ? null : s.id)}>
+              {s.nom}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {cat.marques && cat.marques.length > 0 && (
+        <div className="ed-filtre-marque">
+          <button className="ed-filtre-btn" onClick={() => setFeuille(true)} aria-haspopup="dialog">
+            Marque <span>{marque ?? "Toutes"}</span>
+          </button>
+          {marque && (
+            <button className="ed-filtre-effacer" onClick={() => setMarque(null)} aria-label={`Retirer le filtre ${marque}`}>
+              {marque} <IconFermer size={13} />
+            </button>
+          )}
+        </div>
+      )}
+
+      {feuille && cat.marques && (
+        <div className="ed-feuille-fond" onClick={() => setFeuille(false)}>
+          <div className="ed-feuille" role="dialog" aria-modal="true" aria-label={`Marques — ${cat.nom}`} onClick={(e) => e.stopPropagation()}>
+            <span className="ed-feuille-poignee" aria-hidden="true" />
+            <div className="ed-feuille-haut">
+              <p className="ed-h2">Marques</p>
+              <button onClick={() => setFeuille(false)} aria-label="Fermer"><IconFermer size={20} /></button>
+            </div>
+            <ul className="ed-feuille-liste">
+              <li><button className={marque === null ? "actif" : ""} onClick={() => { setMarque(null); setFeuille(false); }}>Toutes les marques</button></li>
+              {cat.marques.map((m) => (
+                <li key={m}><button className={marque === m ? "actif" : ""} onClick={() => { setMarque(m); setFeuille(false); }}>{m}</button></li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -138,7 +211,7 @@ export function TiroirRecherche({ ouvert, onFermer }: { ouvert: boolean; onFerme
     <div className="ed-tiroir-fond" onClick={onFermer}>
       <div className="ed-tiroir" role="dialog" aria-modal="true" aria-label="Rechercher" onClick={(e) => e.stopPropagation()}>
         <div className="ed-tiroir-haut">
-          <span className="ed-kicker">Rechercher</span>
+          <span className="ed-surtitre">Rechercher</span>
           <button onClick={onFermer} aria-label="Fermer"><IconFermer size={22} /></button>
         </div>
         <BarreRecherche autoFocus />
@@ -151,3 +224,5 @@ export function TiroirRecherche({ ouvert, onFermer }: { ouvert: boolean; onFerme
     </div>
   );
 }
+
+export type { Article };
