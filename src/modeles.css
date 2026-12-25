@@ -666,3 +666,4 @@ html[data-modele="frame"] .ed-tiroir-raccourcis { gap: 10px 26px; padding-bottom
 .nav-recherche + .nav-identite { margin-top: 20px; }
 html[data-modele="frame"] .ed-tiroir .recherche-champ input { font-size: 16px; text-overflow: ellipsis; }
 html[data-modele="frame"] .nav-rayons + .nav-identite { margin-top: var(--e4, 32px); }
+html[data-modele="frame"] .ed-tiroir .recherche { margin-bottom: var(--e2); }

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { boutique, categories, type Article, type Categorie } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
-import { BarreRecherche, lienRecherche } from "./Recherche";
+import { BarreRecherche } from "./Recherche";
 
 export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
 const wa = (message?: string) =>
@@ -193,9 +193,6 @@ export function TiroirRecherche({ ouvert, onFermer }: { ouvert: boolean; onFerme
           <button onClick={onFermer} aria-label="Fermer"><IconFermer size={22} /></button>
         </div>
         <BarreRecherche autoFocus />
-        <div className="ed-tiroir-raccourcis">
-          {["Baskets", "Claquettes", "Bottes"].map((e) => <a key={e} href={lienRecherche(e)}>{e}</a>)}
-        </div>
       </div>
     </div>
   );
