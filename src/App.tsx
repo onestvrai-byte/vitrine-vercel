@@ -10,7 +10,7 @@ import { TiroirNavigation } from "./TiroirNavigation";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
-  IconSnap, IconTikTok, IconWhatsApp, Eventail, IconLoupe,
+  IconSnap, IconTikTok, IconWhatsApp, Eventail, Cheval, IconLoupe,
 } from "./icons";
 
 /* ---------- Petit routeur par adresse (#/...) : chaque page a son lien partageable ---------- */
@@ -40,6 +40,7 @@ let dernierTour = 0;
 const DUREE_TOUR = 900; // ms, à garder identique à l'animation CSS
 
 function Signature({ onAppui }: { onAppui?: () => void }) {
+  const modele = useModele();
   // un nouveau numéro relance l'animation à chaque appui
   const [tour, setTour] = useState(() => (Date.now() - dernierTour < DUREE_TOUR ? 1 : 0));
 
@@ -54,7 +55,7 @@ function Signature({ onAppui }: { onAppui?: () => void }) {
     <button className="signature" onClick={appuyer}
       aria-label={onAppui ? `${boutique.pseudo}, ouvrir le menu` : `${boutique.pseudo}, accueil`}
       aria-haspopup={onAppui ? "dialog" : undefined}>
-      <span key={tour} className={"sig-embleme" + (tour > 0 ? " tourne" : "")}><Eventail /></span>
+      <span key={tour} className={"sig-embleme" + (tour > 0 ? " tourne" : "")}>{modele === "classique" ? <Eventail /> : <Cheval />}</span>
       <span className="sig-filet" aria-hidden="true" />
       <span className="sig-texte">
         <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>

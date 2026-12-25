@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { boutique, categories } from "../data/catalogue";
 import { useArticles } from "./donnees";
-import { Eventail, IconAppareil, IconFermer, IconLoupe, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
+import { Cheval, IconAppareil, IconFermer, IconLoupe, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 
 /* Ordre des rayons, identique à l'accueil */
 const ORDRE = ["chaussures", "sacs", "pret-a-porter", "autres"];
@@ -51,7 +51,7 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
       <nav className="nav-tiroir" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
         <div className="nav-haut">
           <span className="nav-signature">
-            <Eventail size={38} />
+            <Cheval size={38} />
             <span className="sig-filet" aria-hidden="true" />
             <span className="nav-sig-texte">
               <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>
