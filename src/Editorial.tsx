@@ -61,36 +61,51 @@ function useCoffretDefilant(nbTuiles: number) {
     if (reduit) { sc.classList.add("acc-scene-fixe"); return; }
 
     let ecarts: { dx: number; dy: number }[] = [];
-    let image = 0;
-    const tuiles = () => Array.from(gr.querySelectorAll<HTMLElement>(".acc-tuile"));
+    let elems: HTMLElement[] = [];
+    let image = 0, cible = 0, actuel = -1, enteteH = 60;
+    const indice = sc.querySelector<HTMLElement>(".acc-indice");
 
     const mesurer = () => {
-      const h = (document.querySelector(".entete") as HTMLElement | null)?.offsetHeight ?? 60;
-      sc.style.setProperty("--entete-h", `${h}px`);
+      enteteH = (document.querySelector(".entete") as HTMLElement | null)?.offsetHeight ?? 60;
+      sc.style.setProperty("--entete-h", `${enteteH}px`);
+      elems = Array.from(gr.querySelectorAll<HTMLElement>(".acc-tuile"));
       const bxX = bx.offsetLeft + bx.offsetWidth / 2, bxY = bx.offsetTop + bx.offsetHeight * 0.55;
-      ecarts = tuiles().map((t) => ({
+      ecarts = elems.map((t) => ({
         dx: bxX - (gr.offsetLeft + t.offsetLeft + t.offsetWidth / 2),
         dy: bxY - (gr.offsetTop + t.offsetTop + t.offsetHeight / 2),
       }));
-      dessiner();
+      lire(); actuel = -1; lancer();
     };
-
-    const dessiner = () => {
-      image = 0;
+    // position visée d'après le défilement (0 → coffret fermé, 1 → grille assemblée)
+    const lire = () => {
       const course = sc.offsetHeight - co.offsetHeight;
-      const p = course > 0 ? borne((window.scrollY + (parseFloat(sc.style.getPropertyValue("--entete-h")) || 60) - sc.offsetTop) / course) : 1;
-      sc.style.setProperty("--ouv", borne(p / 0.12).toFixed(3));
-      sc.style.setProperty("--fin", borne((p - 0.9) / 0.1).toFixed(3));
-      tuiles().forEach((t, i) => {
+      cible = course > 0 ? borne((window.scrollY + enteteH - sc.offsetTop) / course) : 1;
+    };
+    const appliquer = (p: number) => {
+      const ouv = borne(p / 0.12);
+      bx.style.setProperty("--ouv", ouv.toFixed(3));
+      bx.style.setProperty("--fin", borne((p - 0.9) / 0.1).toFixed(3));
+      if (indice) indice.style.opacity = (1 - ouv).toFixed(3);
+      elems.forEach((t, i) => {
         const debut = 0.08 + i * (0.8 / nbTuiles);
-        const k = adoucir(borne((p - debut) / 0.2));
+        const k = adoucir(borne((p - debut) / 0.22));
         const e = ecarts[i] ?? { dx: 0, dy: 0 };
-        t.style.transform = `translate(${(e.dx * (1 - k)).toFixed(1)}px, ${(e.dy * (1 - k)).toFixed(1)}px) scale(${(0.18 + 0.82 * k).toFixed(3)})`;
+        t.style.transform = k >= 1 ? "translate3d(0,0,0)" :
+          `translate3d(${(e.dx * (1 - k)).toFixed(2)}px, ${(e.dy * (1 - k)).toFixed(2)}px, 0) scale(${(0.18 + 0.82 * k).toFixed(4)})`;
         t.style.opacity = borne(k * 1.6).toFixed(3);
-        t.style.pointerEvents = k > 0.9 ? "" : "none";
+        t.style.pointerEvents = k > 0.92 ? "" : "none";
       });
     };
-    const auDefilement = () => { if (!image) image = requestAnimationFrame(dessiner); };
+    // boucle lissée : la scène rejoint la position visée en douceur (évite les à-coups du défilement)
+    const boucle = () => {
+      image = 0;
+      const ecart = cible - actuel;
+      actuel = actuel < 0 || Math.abs(ecart) < 0.0008 ? cible : actuel + ecart * 0.2;
+      appliquer(actuel);
+      if (actuel !== cible) image = requestAnimationFrame(boucle);
+    };
+    const lancer = () => { if (!image) image = requestAnimationFrame(boucle); };
+    const auDefilement = () => { lire(); lancer(); };
 
     mesurer();
     window.addEventListener("scroll", auDefilement, { passive: true });
@@ -136,9 +151,6 @@ export function AccueilEditorial() {
             <Coffret refCoffret={coffret} />
             <p className="acc-indice" aria-hidden="true">Faites défiler</p>
           </div>
-        <header className="acc-entete">
-          <span className="acc-badge">Les rayons</span>
-        </header>
         <section ref={grilleRef} className="acc-grille" aria-label="Les rayons">
           {ORDRE_RAYONS.map((id, i) => {
             const cat = categories.find((c) => c.id === id);
