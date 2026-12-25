@@ -8,7 +8,12 @@ import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 import { BarreRecherche } from "./Recherche";
 
-export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
+export const ORDRE_RAYONS = ["sacs", "chaussures", "autres", "pret-a-porter"];
+
+/* Sous-titre d'un rayon dans les variantes éditoriales : pour les Sacs, le nombre de marques
+   plutôt que « Pièces du moment » (aucune formule « du moment » / « Sélection »). Classique garde son texte. */
+export const descriptionRayon = (cat: { id: string; description?: string; marques?: string[] }) =>
+  cat.id === "sacs" && cat.marques?.length ? `${cat.marques.length} marques` : cat.description;
 const wa = (message?: string) =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 

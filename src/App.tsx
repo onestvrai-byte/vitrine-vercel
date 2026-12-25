@@ -5,12 +5,12 @@ import Admin from "./Admin";
 import { BarreRecherche, PageRecherche } from "./Recherche";
 import { PagePhoto } from "./RecherchePhoto";
 import { SelecteurModele, useModele } from "./modele";
-import { AccueilEditorial, FiltresEditoriaux, TiroirRecherche } from "./Editorial";
+import { AccueilEditorial, FiltresEditoriaux, TiroirRecherche, descriptionRayon } from "./Editorial";
 import { TiroirNavigation } from "./TiroirNavigation";
 import Galerie from "./Galerie";
 import {
   IconAvis, IconBulle, IconChaussure, IconCintre, IconMaison, IconHorloge, IconPartager, IconRetour, IconSac,
-  IconSnap, IconTikTok, IconWhatsApp, Eventail, Cheval, IconLoupe,
+  IconSnap, IconTikTok, IconWhatsApp, Eventail, IconLoupe,
 } from "./icons";
 
 /* ---------- Petit routeur par adresse (#/...) : chaque page a son lien partageable ---------- */
@@ -55,7 +55,7 @@ function Signature({ onAppui }: { onAppui?: () => void }) {
     <button className="signature" onClick={appuyer}
       aria-label={onAppui ? `${boutique.pseudo}, ouvrir le menu` : `${boutique.pseudo}, accueil`}
       aria-haspopup={onAppui ? "dialog" : undefined}>
-      <span key={tour} className={"sig-embleme" + (tour > 0 ? " tourne" : "")}>{modele === "classique" ? <Eventail /> : <Cheval />}</span>
+      <span key={tour} className={"sig-embleme" + (tour > 0 ? " tourne" : "")}><Eventail /></span>
       <span className="sig-filet" aria-hidden="true" />
       <span className="sig-texte">
         <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>
@@ -264,7 +264,7 @@ function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId:
         <h1 className="grand-titre">{cat?.nom ?? "Tout le catalogue"}</h1>
         {modele === "frame" && cat ? (
           <>
-            <p className="sous-titre">{cat.description}</p>
+            <p className="sous-titre">{descriptionRayon(cat)}</p>
             <FiltresEditoriaux cat={cat} marque={marque} setMarque={setMarque} sous={sous} setSous={setSous} />
             <p className="ed-compte-liste">{chargement ? "Chargement…" : liste.length ? `${liste.length} pièce${liste.length > 1 ? "s" : ""}` : ""}</p>
           </>

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { boutique, categories } from "../data/catalogue";
 import { useArticles } from "./donnees";
-import { Cheval, IconAppareil, IconFermer, IconLoupe, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
+import { descriptionRayon } from "./Editorial";
+import { Eventail, IconAppareil, IconFermer, IconLoupe, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 
 /* Ordre des rayons, identique à l'accueil */
-const ORDRE = ["chaussures", "sacs", "pret-a-porter", "autres"];
+const ORDRE = ["sacs", "chaussures", "autres", "pret-a-porter"];
 
 const lienWa = () =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(boutique.messageGeneral)}`;
@@ -51,7 +52,7 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
       <nav className="nav-tiroir" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
         <div className="nav-haut">
           <span className="nav-signature">
-            <span key={ouvert ? "ouvert" : "ferme"} className={"sig-embleme" + (ouvert ? " tourne" : "")}><Cheval size={38} /></span>
+            <span key={ouvert ? "ouvert" : "ferme"} className={"sig-embleme" + (ouvert ? " tourne" : "")}><Eventail size={38} /></span>
             <span className="sig-filet" aria-hidden="true" />
             <span className="nav-sig-texte">
               <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>
@@ -89,7 +90,7 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
                     <span className="nav-num">N°0{i + 1}</span>
                     <span className="nav-rayon-texte">
                       <span className="nav-rayon-nom">{cat.nom}</span>
-                      <span className="nav-rayon-desc">{cat.description}</span>
+                      <span className="nav-rayon-desc">{descriptionRayon(cat)}</span>
                     </span>
                     <Chevron ouvert={ouvertIci} />
                   </button>

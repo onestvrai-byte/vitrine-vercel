@@ -700,3 +700,4 @@ html:not([data-modele="classique"]) .sig-embleme.tourne svg.cheval {
 }
 @media (prefers-reduced-motion: reduce) { html:not([data-modele="classique"]) .sig-embleme.tourne svg.cheval { animation: none; } }
 .nav-signature .sig-embleme.tourne svg.cheval { animation-delay: .22s; animation-fill-mode: both; }
+.nav-signature .sig-embleme.tourne svg { animation-delay: .22s; animation-fill-mode: both; }

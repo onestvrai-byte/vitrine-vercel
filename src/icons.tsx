@@ -84,12 +84,13 @@ export const Eventail = ({ size = 44 }: { size?: number }) => (
 
 /* Emblème « cheval » en relief (variantes Éditorial / Portfolio) : pur-sang au pas, dessin original,
    rendu émaillé (dégradés, reflets, ombre portée) posé librement, sans médaillon. Aucun logo ni modèle de marque.
-   FINITIONS.bronze est prêt si l'on veut changer de couleur : passer finition="bronze". */
+   Finition par défaut : sable (crinière et queue terracotta) ; « bronze » et « turquoise » restent disponibles. */
 const FINITIONS = {
   turquoise: { clair: "#8fe3ec", milieu: "#1fa3b8", fonce: "#0b5f6e", loin: "#0a4f5c", criniere: "#0a4652" },
+  sable: { clair: "#f4e6cf", milieu: "#d4b68e", fonce: "#9b7b54", loin: "#86683f", criniere: "#b8532d" },
   bronze: { clair: "#f3d39a", milieu: "#b07a3c", fonce: "#5b3716", loin: "#4a2c12", criniere: "#3a220d" },
 };
-export const Cheval = ({ size = 44, finition = "bronze" }: { size?: number; finition?: keyof typeof FINITIONS }) => {
+export const Cheval = ({ size = 44, finition = "sable" }: { size?: number; finition?: keyof typeof FINITIONS }) => {
   const k = useId().replace(/[^a-zA-Z0-9]/g, "");
   const c = FINITIONS[finition];
   const u = (n: string) => `url(#${n}${k})`;
@@ -121,8 +122,34 @@ export const Cheval = ({ size = 44, finition = "bronze" }: { size?: number; fini
         <path fill="none" stroke={c.criniere} strokeWidth="1" strokeLinecap="round" transform="translate(-0.6 -0.1)" d="M34.60 9.80 C34.37 10.13 33.70 11.00 33.20 11.80 C32.70 12.60 32.13 13.63 31.60 14.60 C31.07 15.57 30.50 16.83 30.00 17.60 C29.50 18.37 28.83 18.93 28.60 19.20" />
         <ellipse cx="37" cy="12.5" rx=".6" ry=".45" fill="#14110e" />
         <circle cx="37.15" cy="12.35" r=".17" fill="#fff" />
-        <path fill="none" stroke={c.criniere} strokeWidth=".4" strokeLinecap="round" d="M40.4 17.6 q.6 -.5 .9 .3" />
+        <path fill="none" stroke={c.loin} strokeWidth=".4" strokeLinecap="round" d="M40.4 17.6 q.6 -.5 .9 .3" />
       </g>
+    </svg>
+  );
+};
+
+/* Emblème abstrait « galet » (variantes Éditorial / Portfolio) : disque sable bombé, horizon terracotta,
+   arc fin en orbite. Non figuratif, aucun logo ni modèle de marque. Classe « cheval » conservée pour
+   réutiliser taille, ombre et tour au toucher. */
+export const Galet = ({ size = 44 }: { size?: number }) => {
+  const k = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const u = (n: string) => `url(#${n}${k})`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="cheval galet" style={{ overflow: "visible" }}>
+      <defs>
+        <radialGradient id={`g${k}`} cx="36%" cy="30%" r="80%"><stop offset="0" stopColor="#f6ead6" /><stop offset=".55" stopColor="#dcc19c" /><stop offset="1" stopColor="#b8976b" /></radialGradient>
+        <linearGradient id={`t${k}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d06a3f" /><stop offset="1" stopColor="#9c4424" /></linearGradient>
+        <filter id={`o${k}`} x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".4" dy="1.2" stdDeviation="1.1" floodColor="#2b1d12" floodOpacity=".32" /></filter>
+        <clipPath id={`c${k}`}><circle cx="24" cy="24" r="17" /></clipPath>
+      </defs>
+      <g filter={u("o")}>
+        <circle cx="24" cy="24" r="17" fill={u("g")} />
+        <g clipPath={u("c")}>
+          <circle cx="24" cy="44" r="15" fill={u("t")} />
+          <ellipse cx="18" cy="15" rx="7" ry="4" fill="#fff" opacity=".35" transform="rotate(-25 18 15)" />
+        </g>
+      </g>
+      <circle cx="24" cy="24" r="21.5" fill="none" stroke="#b8532d" strokeWidth=".8" strokeDasharray="40 95" strokeLinecap="round" transform="rotate(-120 24 24)" />
     </svg>
   );
 };
