@@ -781,3 +781,9 @@ html[data-modele="frame"] .entete.entete-centre {
 .acc-titre-art { display: block; max-width: 9ch; }
 .acc-titre-art em { display: inline; }
 .acc-titre-art { max-width: none; } .acc-titre-art + .acc-chapo { max-width: 34ch; }
+
+/* Bandeau : uniquement l'emblème, au centre (le texte reste lisible par les lecteurs d'écran) */
+.entete-centre .sig-filet { display: none; }
+.entete-centre .sig-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.entete-centre .signature { gap: 0; }
+.entete-centre .sig-embleme svg.mmeh { width: 60px !important; height: 40px !important; }
