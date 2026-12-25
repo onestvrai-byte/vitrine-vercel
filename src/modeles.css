@@ -787,3 +787,6 @@ html[data-modele="frame"] .entete.entete-centre {
 .entete-centre .sig-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .entete-centre .signature { gap: 0; }
 .entete-centre .sig-embleme svg.mmeh { width: 60px !important; height: 40px !important; }
+/* Accueil sans phrase d'ouverture : les rayons commencent sous le bandeau */
+.acc > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.acc > .sr-only + .acc-entete { border-top: 0; padding-top: var(--e3); }

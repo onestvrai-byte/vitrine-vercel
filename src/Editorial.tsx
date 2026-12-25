@@ -49,11 +49,7 @@ export function AccueilEditorial() {
 
   return (
     <main className="ed-page acc">
-      <section className="acc-ouverture">
-        <p className="ed-surtitre">Curation indépendante</p>
-        <h1 className="acc-titre acc-titre-art">L'art de bien <em>choisir.</em></h1>
-        <p className="acc-chapo">Une curation pensée pièce par pièce.</p>
-      </section>
+      <h1 className="sr-only">{boutique.pseudo} · {boutique.slogan}</h1>
 
 
       <header className="acc-entete">
