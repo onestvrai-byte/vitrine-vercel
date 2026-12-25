@@ -791,45 +791,51 @@ html[data-modele="frame"] .entete.entete-centre {
 .acc > .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .acc > .sr-only + .acc-entete { border-top: 0; padding-top: var(--e3); }
 
-/* ===== Ouverture : coffret rose dragée, uni, liseré terracotta (sans ruban imprimé, sans marque) ===== */
-.ouv { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(246, 241, 233, .97);
-  animation: ouv-fond .82s ease both; }
-.ouv-scene { position: relative; width: 132px; height: 120px; transform: translateY(-5vh); }
-.ouv-coffret { position: absolute; left: 6px; bottom: 16px; width: 120px; height: 84px; animation: ouv-coffret .82s cubic-bezier(.3,.7,.2,1) both; }
-.ouv-corps { position: absolute; left: 0; bottom: 0; width: 120px; height: 66px; border-radius: 3px;
-  background: linear-gradient(160deg, #f8d7e0 0%, #efb9c8 55%, #dc98ab 100%);
-  box-shadow: inset -10px 0 18px rgba(120, 40, 60, .12), inset 0 -6px 12px rgba(120, 40, 60, .10); }
-.ouv-lueur { position: absolute; left: 10px; right: 10px; bottom: 50px; height: 22px; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 244, 228, .95), rgba(255, 244, 228, 0) 70%); opacity: 0; animation: ouv-lueur .82s ease both; }
-.ouv-couvercle { position: absolute; left: -5px; bottom: 58px; width: 130px; height: 26px; border-radius: 3px;
-  background: linear-gradient(170deg, #fbe2e9 0%, #f2c2cf 60%, #e3a3b5 100%);
-  box-shadow: 0 2px 4px rgba(120, 40, 60, .18), inset -10px 0 14px rgba(120, 40, 60, .10);
-  transform-origin: 85% 100%; animation: ouv-couvercle .82s cubic-bezier(.4,.1,.2,1) both; }
-.ouv-liseré { position: absolute; left: 0; right: 0; bottom: 3px; height: 2px; background: #b5674a; opacity: .75; }
-.ouv-ombre { position: absolute; left: 0; right: 0; bottom: 6px; height: 14px; border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(60, 30, 20, .22), rgba(60, 30, 20, 0) 70%); animation: ouv-ombre .82s ease both; }
-.ouv-passer { position: absolute; right: 18px; bottom: calc(24px + env(safe-area-inset-bottom)); padding: 8px 14px; border: 1px solid var(--bord);
-  border-radius: 999px; background: var(--carte); color: var(--gris); font: inherit; font-size: .66rem; font-weight: 600;
-  letter-spacing: .2em; text-transform: uppercase; cursor: pointer; }
-@keyframes ouv-fond { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes ouv-coffret { 0% { opacity: 0; transform: translateY(10px) scale(.86); } 28% { opacity: 1; transform: none; } 72% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(.7); } }
-@keyframes ouv-couvercle { 0%, 30% { transform: none; opacity: 1; } 62% { transform: translate(18px, -34px) rotate(16deg); opacity: 1; } 80% { transform: translate(26px, -46px) rotate(20deg); opacity: 0; } 100% { opacity: 0; } }
-@keyframes ouv-lueur { 0%, 34% { opacity: 0; } 58% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes ouv-ombre { 0% { opacity: 0; } 28%, 72% { opacity: 1; } 100% { opacity: 0; } }
+/* ===== Coffret persistant piloté par le défilement (accueil, variante éditoriale) ===== */
+.acc-scene { position: relative; height: 290vh; }
+.acc-scene-colle {
+  position: sticky; top: var(--entete-h, 60px); height: calc(100svh - var(--entete-h, 60px));
+  display: flex; flex-direction: column; padding-bottom: 14px;
+}
+.acc-coffret-zone { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; padding-top: 10px; height: 104px; }
+.acc-scene-colle .acc-entete { flex: none; padding: 6px 0 10px; border-top: 0; }
+.acc-scene-colle .acc-grille { flex: 1; min-height: 0; grid-template-rows: 1.2fr 1fr 1fr; }
+.acc-scene-colle .acc-tuile { aspect-ratio: auto; min-height: 0; animation: none; will-change: transform, opacity; transition: none; }
+.acc-scene-colle .acc-large { aspect-ratio: auto; }
+.acc-scene-colle .acc-tuile:hover { transform: none; }
+.acc-scene-colle .acc-filigrane { font-size: clamp(5rem, 24vw, 8rem); }
+.acc-scene-colle .acc-large .acc-filigrane { font-size: clamp(7rem, 34vw, 11rem); }
 
-/* Les tuiles attendent sous le coffret, puis sortent de son centre pour rejoindre la grille */
-.acc-grille.acc-attente .acc-tuile { visibility: hidden; animation: none; }
-.acc-grille.acc-sortie .acc-tuile { animation: acc-sortie .78s cubic-bezier(.2, .85, .25, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
-@keyframes acc-sortie {
-  0% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, 0)) scale(.22); }
-  35% { opacity: 1; }
-  100% { opacity: 1; transform: none; }
-}
-.acc-rejouer { display: block; margin: var(--e2) auto 0; padding: 6px 10px; border: 0; background: none; color: var(--gris);
-  font: inherit; font-size: .62rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--bord); text-underline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) {
-  .ouv { display: none; }
-  .acc-grille.acc-sortie .acc-tuile { animation: none; }
-  .acc-rejouer { display: none; }
-}
+.cof { position: relative; display: block; width: 84px; height: 62px; transform: translateY(calc(var(--fin, 0) * 4px)); }
+.cof-corps { position: absolute; left: 0; bottom: 6px; width: 84px; height: 44px; border-radius: 3px;
+  background: linear-gradient(160deg, #f8d7e0 0%, #efb9c8 55%, #dc98ab 100%);
+  box-shadow: inset -8px 0 14px rgba(120, 40, 60, .12), inset 0 -5px 10px rgba(120, 40, 60, .10); }
+.cof-lueur { position: absolute; left: 6px; right: 6px; bottom: 38px; height: 16px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 244, 228, .95), rgba(255, 244, 228, 0) 70%);
+  opacity: calc(var(--ouv, 0) * (1 - var(--fin, 0) * .6)); }
+.cof-couvercle { position: absolute; left: -4px; bottom: 44px; width: 92px; height: 18px; border-radius: 3px;
+  background: linear-gradient(170deg, #fbe2e9 0%, #f2c2cf 60%, #e3a3b5 100%);
+  box-shadow: 0 2px 4px rgba(120, 40, 60, .18), inset -8px 0 12px rgba(120, 40, 60, .10);
+  transform-origin: 92% 100%;
+  transform: translate(calc(var(--ouv, 0) * 22px), calc(var(--ouv, 0) * -14px)) rotate(calc(var(--ouv, 0) * 28deg)); }
+.cof-lisere { position: absolute; left: 0; right: 0; bottom: 2px; height: 1.5px; background: #b5674a; opacity: .75; }
+.cof-ombre { position: absolute; left: -4px; right: -4px; bottom: 0; height: 10px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(60, 30, 20, .22), rgba(60, 30, 20, 0) 70%); }
+.acc-indice { margin-top: 8px; font-size: .58rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--gris);
+  opacity: calc(1 - var(--ouv, 0)); animation: acc-indice 2.4s ease-in-out infinite; }
+@keyframes acc-indice { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* Appareils qui demandent moins d'animations : tout est en place, sans défilement scénarisé */
+.acc-scene.acc-scene-fixe { height: auto; --ouv: 1; }
+.acc-scene-fixe .acc-scene-colle { position: static; height: auto; }
+.acc-scene-fixe .acc-grille { grid-template-rows: none; }
+.acc-scene-fixe .acc-tuile { aspect-ratio: 1 / 1; }
+.acc-scene-fixe .acc-large { aspect-ratio: 16 / 10; }
+.acc-scene-fixe .acc-indice { display: none; }
+@media (prefers-reduced-motion: reduce) { .acc-indice { animation: none; } }
+/* Ajustements : la grille tient entière dans l'écran, le couvercle reste visible sous le bandeau */
+.acc-coffret-zone { height: 92px; padding-top: 16px; }
+.acc-scene-colle { padding-bottom: 10px; }
+.acc-scene-colle .acc-entete { padding: 0 0 8px; }
+.acc-scene-colle .acc-grille { grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); }
+.cof-couvercle { transform: translate(calc(var(--ouv, 0) * 26px), calc(var(--ouv, 0) * -6px)) rotate(calc(var(--ouv, 0) * 22deg)); }

@@ -2,7 +2,7 @@
    Principes : une seule voix typographique d'affichage, beaucoup d'air, peu d'éléments
    par écran, aucune pastille ni carte « outil », la photo quand elle existe, sinon la typographie.
    Utilisé seulement quand le modèle « frame » est actif : l'accueil Classique (v1) reste intact. */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { boutique, categories, type Article, type Categorie } from "../data/catalogue";
 import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
@@ -41,68 +41,88 @@ function Tuile({ href, numero, nom, detail, photo, large, ton, ordre }: {
 
 const TONS: ("sable" | "papier" | "argile")[] = ["sable", "papier", "argile", "argile", "papier"];
 
-/* ---------- Animation d'ouverture : un coffret rose dragée s'ouvre, les rayons en sortent ----------
-   Jouée une fois par session (ou sur « Rejouer l'ouverture »), ~1,6 s, ignorée si l'appareil demande moins
-   d'animations. Coffret uni, sans ruban imprimé, sans inscription ni logo. */
-const CLE_OUVERTURE = "vitrine-ouverture-vue";
-const mouvementReduit = () => {
-  try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
-};
-const ouvertureDejaVue = () => {
-  try { return sessionStorage.getItem(CLE_OUVERTURE) === "1"; } catch { return false; }
-};
-const marquerOuvertureVue = () => {
-  try { sessionStorage.setItem(CLE_OUVERTURE, "1"); } catch { /* stockage indisponible : sans effet */ }
-};
+/* ---------- Coffret persistant : il reste à l'écran sur l'accueil ; en défilant, il s'ouvre
+   et les rayons en sortent un par un jusqu'à former la grille. Coffret uni rose dragée, liseré
+   terracotta, sans ruban imprimé, sans inscription ni logo. Sans animation si l'appareil le demande. */
+const borne = (v: number) => Math.max(0, Math.min(1, v));
+const adoucir = (t: number) => 1 - Math.pow(1 - t, 3);
 
-function Ouverture({ onFin }: { onFin: () => void }) {
+function useCoffretDefilant(nbTuiles: number) {
+  const scene = useRef<HTMLElement>(null);
+  const colle = useRef<HTMLDivElement>(null);
+  const coffret = useRef<HTMLSpanElement>(null);
+  const grilleRef = useRef<HTMLElement>(null);
+
   useEffect(() => {
-    const t = window.setTimeout(onFin, 820);
-    return () => window.clearTimeout(t);
-  }, [onFin]);
+    const sc = scene.current, co = colle.current, bx = coffret.current, gr = grilleRef.current;
+    if (!sc || !co || !bx || !gr) return;
+    let reduit = false;
+    try { reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { /* ignoré */ }
+    if (reduit) { sc.classList.add("acc-scene-fixe"); return; }
+
+    let ecarts: { dx: number; dy: number }[] = [];
+    let image = 0;
+    const tuiles = () => Array.from(gr.querySelectorAll<HTMLElement>(".acc-tuile"));
+
+    const mesurer = () => {
+      const h = (document.querySelector(".entete") as HTMLElement | null)?.offsetHeight ?? 60;
+      sc.style.setProperty("--entete-h", `${h}px`);
+      const bxX = bx.offsetLeft + bx.offsetWidth / 2, bxY = bx.offsetTop + bx.offsetHeight * 0.55;
+      ecarts = tuiles().map((t) => ({
+        dx: bxX - (gr.offsetLeft + t.offsetLeft + t.offsetWidth / 2),
+        dy: bxY - (gr.offsetTop + t.offsetTop + t.offsetHeight / 2),
+      }));
+      dessiner();
+    };
+
+    const dessiner = () => {
+      image = 0;
+      const course = sc.offsetHeight - co.offsetHeight;
+      const p = course > 0 ? borne((window.scrollY + (parseFloat(sc.style.getPropertyValue("--entete-h")) || 60) - sc.offsetTop) / course) : 1;
+      sc.style.setProperty("--ouv", borne(p / 0.12).toFixed(3));
+      sc.style.setProperty("--fin", borne((p - 0.9) / 0.1).toFixed(3));
+      tuiles().forEach((t, i) => {
+        const debut = 0.08 + i * (0.8 / nbTuiles);
+        const k = adoucir(borne((p - debut) / 0.2));
+        const e = ecarts[i] ?? { dx: 0, dy: 0 };
+        t.style.transform = `translate(${(e.dx * (1 - k)).toFixed(1)}px, ${(e.dy * (1 - k)).toFixed(1)}px) scale(${(0.18 + 0.82 * k).toFixed(3)})`;
+        t.style.opacity = borne(k * 1.6).toFixed(3);
+        t.style.pointerEvents = k > 0.9 ? "" : "none";
+      });
+    };
+    const auDefilement = () => { if (!image) image = requestAnimationFrame(dessiner); };
+
+    mesurer();
+    window.addEventListener("scroll", auDefilement, { passive: true });
+    window.addEventListener("resize", mesurer);
+    const polices = (document as Document & { fonts?: FontFaceSet }).fonts;
+    polices?.ready.then(mesurer).catch(() => undefined);
+    return () => {
+      window.removeEventListener("scroll", auDefilement);
+      window.removeEventListener("resize", mesurer);
+      if (image) cancelAnimationFrame(image);
+    };
+  }, [nbTuiles]);
+
+  return { scene, colle, coffret, grilleRef };
+}
+
+function Coffret({ refCoffret }: { refCoffret: Ref<HTMLSpanElement> }) {
   return (
-    <div className="ouv" role="presentation">
-      <div className="ouv-scene" aria-hidden="true">
-        <span className="ouv-ombre" />
-        <span className="ouv-coffret">
-          <span className="ouv-corps" />
-          <span className="ouv-lueur" />
-          <span className="ouv-couvercle"><span className="ouv-liseré" /></span>
-        </span>
-      </div>
-      <button type="button" className="ouv-passer" onClick={onFin}>Passer</button>
-    </div>
+    <span className="cof" ref={refCoffret} aria-hidden="true">
+      <span className="cof-ombre" />
+      <span className="cof-corps" />
+      <span className="cof-lueur" />
+      <span className="cof-couvercle"><span className="cof-lisere" /></span>
+    </span>
   );
 }
 
 export function AccueilEditorial() {
   const { articles, retours } = useArticles();
-  const [ouverture, setOuverture] = useState(() => !mouvementReduit() && !ouvertureDejaVue());
-  const [sortie, setSortie] = useState(0);
-  const grille = useRef<HTMLElement>(null);
 
-  const finOuverture = useCallback(() => {
-    marquerOuvertureVue();
-    setOuverture(false);
-    setSortie((n) => n + 1);
-  }, []);
-  const rejouer = () => {
-    if (mouvementReduit()) return;
-    window.scrollTo({ top: 0 });
-    setOuverture(true);
-  };
 
-  // Chaque tuile part du centre de l'écran (là où se trouvait le coffret) pour rejoindre sa place
-  useLayoutEffect(() => {
-    if (!sortie || !grille.current) return;
-    const cx = window.innerWidth / 2, cy = window.innerHeight * 0.45;
-    grille.current.querySelectorAll<HTMLElement>(".acc-tuile").forEach((el) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--dx", `${Math.round(cx - (r.left + r.width / 2))}px`);
-      el.style.setProperty("--dy", `${Math.round(cy - (r.top + r.height / 2))}px`);
-    });
-  }, [sortie]);
-
+  const { scene, colle, coffret, grilleRef } = useCoffretDefilant(ORDRE_RAYONS.length + 1);
   const pluriel = (n: number, mot: string) => (n > 0 ? `${n} ${mot}${n > 1 ? "s" : ""}` : undefined);
 
   return (
@@ -110,22 +130,28 @@ export function AccueilEditorial() {
       <h1 className="sr-only">{boutique.pseudo} · {boutique.slogan}</h1>
 
 
-      <header className="acc-entete">
-        <span className="acc-badge">Les rayons</span>
-      </header>
-      <section ref={grille} key={sortie} className={"acc-grille" + (ouverture ? " acc-attente" : "") + (sortie ? " acc-sortie" : "")} aria-label="Les rayons">
-        {ORDRE_RAYONS.map((id, i) => {
-          const cat = categories.find((c) => c.id === id);
-          if (!cat) return null;
-          return <Tuile key={id} href={`#/c/${cat.id}`} numero={String(i + 1).padStart(2, "0")} nom={cat.nom}
-            detail={pluriel(articles.filter((a) => a.categorie === id).length, "pièce")}
-            large={i === 0} ton={TONS[i]} ordre={i} />;
-        })}
-        <Tuile href="#/retours" numero={String(ORDRE_RAYONS.length + 1).padStart(2, "0")} nom="Retours clients"
-          detail={pluriel(retours.length, "retour")} ton={TONS[4]} ordre={ORDRE_RAYONS.length} />
+      <section ref={scene} className="acc-scene">
+        <div ref={colle} className="acc-scene-colle">
+          <div className="acc-coffret-zone">
+            <Coffret refCoffret={coffret} />
+            <p className="acc-indice" aria-hidden="true">Faites défiler</p>
+          </div>
+        <header className="acc-entete">
+          <span className="acc-badge">Les rayons</span>
+        </header>
+        <section ref={grilleRef} className="acc-grille" aria-label="Les rayons">
+          {ORDRE_RAYONS.map((id, i) => {
+            const cat = categories.find((c) => c.id === id);
+            if (!cat) return null;
+            return <Tuile key={id} href={`#/c/${cat.id}`} numero={String(i + 1).padStart(2, "0")} nom={cat.nom}
+              detail={pluriel(articles.filter((a) => a.categorie === id).length, "pièce")}
+              large={i === 0} ton={TONS[i]} ordre={i} />;
+          })}
+          <Tuile href="#/retours" numero={String(ORDRE_RAYONS.length + 1).padStart(2, "0")} nom="Retours clients"
+            detail={pluriel(retours.length, "retour")} ton={TONS[4]} ordre={ORDRE_RAYONS.length} />
+        </section>
+        </div>
       </section>
-      <button type="button" className="acc-rejouer" onClick={rejouer}>Rejouer l'ouverture</button>
-      {ouverture && <Ouverture onFin={finOuverture} />}
 
       <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
         <span className="acc-badge acc-badge-sombre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</span>
