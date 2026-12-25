@@ -6,7 +6,7 @@ import { useArticles } from "./donnees";
 import { Eventail, IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 
 /* Ordre des rayons, identique à l'accueil */
-const ORDRE = ["chaussures", "sacs", "autres", "pret-a-porter"];
+const ORDRE = ["chaussures", "sacs", "pret-a-porter", "autres"];
 
 const lienWa = () =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(boutique.messageGeneral)}`;
@@ -118,18 +118,19 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
                 </li>
               );
             })}
+            <li>
+              <a className="nav-rayon" href="#/retours">
+                <span className="nav-num">N°0{ORDRE.length + 1}</span>
+                <span className="nav-rayon-texte">
+                  <span className="nav-rayon-nom">Retours clients</span>
+                  <span className="nav-rayon-desc">Tailles, qualité, déballages{retours.length ? ` · ${retours.length} retour${retours.length > 1 ? "s" : ""}` : ""}</span>
+                </span>
+                <span aria-hidden="true" />
+              </a>
+            </li>
           </ul>
 
-          <a className="nav-retours" href="#/retours">
-            <span className="ed-kicker">Avis &amp; preuves</span>
-            <span className="nav-retours-titre"><em>Retours</em> clients</span>
-            <span className="nav-rayon-desc">
-              Tailles, qualité, déballages en boîte et dustbag{retours.length ? ` · ${retours.length} retour${retours.length > 1 ? "s" : ""}` : ""}
-            </span>
-          </a>
-
           <div className="nav-liens">
-            <a href="#/selection">Sélection WhatsApp</a>
             <a href="#/recherche">Rechercher (texte ou photo)</a>
           </div>
 

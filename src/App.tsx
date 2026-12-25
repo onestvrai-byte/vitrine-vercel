@@ -412,6 +412,12 @@ function Selection() {
   );
 }
 
+/* Ancienne adresse #/selection dans les variantes éditoriales : retour discret à l'accueil */
+function AccueilRedirige() {
+  useEffect(() => { history.replaceState(null, "", "#/"); }, []);
+  return null;
+}
+
 function Pages() {
   const route = useRoute();
   const modele = useModele();
@@ -440,10 +446,11 @@ function Pages() {
   if (section === "c") return <Catalogue categorieId={param} marqueInitiale={params.get("marque") ?? undefined} sousInitiale={params.get("sous") ?? undefined} />;
   if (section === "a") return <Fiche id={param} />;
   if (section === "retours") return <Retours />;
-  if (section === "selection") return <Selection />;
+  if (section === "selection" && modele === "classique") return <Selection />;
   if (modele === "frame") {
     return (
       <>
+        {section === "selection" && <AccueilRedirige />}
         <EnTete />
         <AccueilEditorial />
         <PiedDePage />

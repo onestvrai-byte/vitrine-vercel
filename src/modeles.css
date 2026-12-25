@@ -476,3 +476,7 @@ html[data-modele="frame"] :focus:not(:focus-visible) { outline: none; }
 html[data-modele="frame"] :focus-visible { outline: 1px solid var(--terracotta); outline-offset: 3px; }
 html[data-modele="frame"] section.bloc .bouton-wa { margin-top: var(--e3); }
 html[data-modele="frame"] section.bloc .petit-gris { margin-top: 12px; }
+
+/* Retours clients ramenés au niveau des rayons (accueil et tiroir) */
+html[data-modele="frame"] .ed-sommaire .ed-entree:last-child { border-bottom: 1px solid var(--bord); }
+a.nav-rayon { text-decoration: none; }

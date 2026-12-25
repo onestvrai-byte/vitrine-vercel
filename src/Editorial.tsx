@@ -9,7 +9,7 @@ import { IconFermer, IconSnap, IconTikTok } from "./icons";
 import { BarreRecherche, lienRecherche } from "./Recherche";
 import { BoutonPhoto } from "./RecherchePhoto";
 
-export const ORDRE_RAYONS = ["chaussures", "sacs", "autres", "pret-a-porter"];
+export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
 const wa = (message?: string) =>
   `https://wa.me/${boutique.whatsapp.replace(/\D/g, "")}${message ? `?text=${encodeURIComponent(message)}` : ""}`;
 
@@ -53,8 +53,6 @@ export function AccueilEditorial() {
       nb={articles.filter((a) => a.categorie === id).length} />;
   };
 
-  const dernierRetour = retours.find((r) => r.texte);
-  const photosRetours = retours.flatMap((r) => (r.photos?.length ? r.photos : r.capture ? [r.capture] : [])).slice(0, 3);
 
   return (
     <main className="ed-page">
@@ -74,40 +72,18 @@ export function AccueilEditorial() {
         )}
       </section>
 
-      {/* Sommaire des rayons — partie 1 */}
+      {/* Sommaire : les quatre rayons puis les retours clients, tous au même niveau */}
       <section className="ed-sommaire" aria-labelledby="ed-sommaire-titre">
         <h2 id="ed-sommaire-titre" className="ed-h2">Les rayons</h2>
-        {ORDRE_RAYONS.slice(0, 2).map((id, i) => rayon(id, i))}
-      </section>
-
-      {/* Retours clients — légèrement mis en avant : bande pleine largeur, ton sable */}
-      <section className="ed-retours" aria-labelledby="ed-retours-titre">
-        <span className="ed-filet" aria-hidden="true" />
-        <p className="ed-surtitre">Avis &amp; preuves</p>
-        <h2 id="ed-retours-titre" className="ed-retours-titre"><em>Retours</em> clients</h2>
-        {dernierRetour ? (
-          <blockquote className="ed-citation">
-            « {dernierRetour.texte} »
-            {(dernierRetour.prenom || dernierRetour.ville) && (
-              <cite>{[dernierRetour.prenom, dernierRetour.ville].filter(Boolean).join(", ")}</cite>
-            )}
-          </blockquote>
-        ) : (
-          <p className="ed-retours-texte">Tailles, qualité, déballages en boîte et dustbag : ce que nos clients en disent, en images.</p>
-        )}
-        {photosRetours.length > 0 && (
-          <span className="ed-retours-photos">
-            {photosRetours.map((p) => <img key={p} src={p} alt="" loading="lazy" decoding="async" />)}
+        {ORDRE_RAYONS.map((id, i) => rayon(id, i))}
+        <a href="#/retours" className="ed-entree">
+          <span className="ed-entree-num">{String(ORDRE_RAYONS.length + 1).padStart(2, "0")}</span>
+          <span className="ed-entree-corps">
+            <span className="ed-entree-nom">Retours clients</span>
+            <span className="ed-entree-desc">Tailles, qualité, déballages{retours.length ? ` — ${retours.length} retour${retours.length > 1 ? "s" : ""}` : ""}</span>
           </span>
-        )}
-        <a className="ed-lien" href="#/retours">
-          {retours.length ? `Lire les ${retours.length} retour${retours.length > 1 ? "s" : ""}` : "Découvrir les retours"} <span aria-hidden="true">→</span>
+          <span className="ed-entree-fleche" aria-hidden="true">→</span>
         </a>
-      </section>
-
-      {/* Sommaire des rayons — partie 2 */}
-      <section className="ed-sommaire ed-sommaire-suite" aria-label="Autres rayons">
-        {ORDRE_RAYONS.slice(2).map((id, i) => rayon(id, i + 2))}
       </section>
 
       {/* Conciergerie : contact unique, calme */}
@@ -117,7 +93,6 @@ export function AccueilEditorial() {
         <p className="ed-conciergerie-texte">Une pointure, une taille, une pièce introuvable ? Écrivez-nous, nous répondons rapidement.</p>
         <a className="ed-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">Écrire sur WhatsApp</a>
         <p className="ed-numero">{boutique.whatsappAffiche}</p>
-        <a className="ed-lien" href="#/selection">Recevoir les nouveautés en priorité <span aria-hidden="true">→</span></a>
         <p className="ed-reseaux">
           <a href={boutique.tiktok} target="_blank" rel="noopener"><IconTikTok size={15} /> TikTok</a>
           <span aria-hidden="true">·</span>
