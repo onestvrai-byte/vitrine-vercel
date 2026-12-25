@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { boutique, categories, type Article, type Categorie } from "../data/catalogue";
 import { useArticles } from "./donnees";
-import { IconFermer, IconSnap, IconTikTok } from "./icons";
+import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 import { BarreRecherche, lienRecherche } from "./Recherche";
 import { BoutonPhoto } from "./RecherchePhoto";
 
@@ -28,7 +28,7 @@ function Tuile({ href, numero, nom, detail, photo, large, ton, ordre }: {
       {photo && <span className="acc-num">{numero}</span>}
       <span className="acc-bas">
         <span className="acc-nom">{nom}</span>
-        {detail && <span className="acc-detail">{detail}</span>}
+        {detail && <span className="acc-detail acc-badge">{detail}</span>}
       </span>
       <span className="acc-fleche" aria-hidden="true">→</span>
     </a>
@@ -70,6 +70,10 @@ export function AccueilEditorial() {
         </a>
       )}
 
+      <header className="acc-entete">
+        <span className="acc-badge">Les rayons</span>
+        <h2 className="acc-h2">Par où commencer ?</h2>
+      </header>
       <section className="acc-grille" aria-label="Les rayons">
         {ORDRE_RAYONS.map((id, i) => {
           const cat = categories.find((c) => c.id === id);
@@ -83,13 +87,19 @@ export function AccueilEditorial() {
       </section>
 
       <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
-        <p className="acc-c-surtitre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</p>
+        <span className="acc-badge acc-badge-sombre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</span>
         <h2 id="acc-conciergerie-titre" className="acc-c-titre">Une pièce <em>en tête</em> ?</h2>
         <p className="acc-c-texte">Pointure, taille, modèle : écrivez-nous.</p>
-        <a className="acc-c-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">Écrire sur WhatsApp</a>
+        <div className="acc-c-actions">
+          <a className="acc-c-cta" href={wa(boutique.messageGeneral)} target="_blank" rel="noopener">
+            <IconWhatsApp size={18} /> Écrire sur WhatsApp
+          </a>
+          <a className="acc-c-second" href={boutique.tiktok} target="_blank" rel="noopener">
+            <IconTikTok size={16} /> Suivre sur TikTok
+          </a>
+        </div>
         <p className="acc-c-numero">{boutique.whatsappAffiche}</p>
         <p className="acc-c-reseaux">
-          <a href={boutique.tiktok} target="_blank" rel="noopener"><IconTikTok size={15} /> TikTok</a>
           <a href={boutique.snapchat} target="_blank" rel="noopener"><IconSnap size={15} /> Snapchat</a>
           <span>{boutique.pseudo}</span>
         </p>

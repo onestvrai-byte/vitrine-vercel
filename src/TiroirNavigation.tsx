@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { boutique, categories } from "../data/catalogue";
 import { useArticles } from "./donnees";
-import { Eventail, IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
+import { Eventail, IconAppareil, IconFermer, IconLoupe, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
 
 /* Ordre des rayons, identique à l'accueil */
 const ORDRE = ["chaussures", "sacs", "pret-a-porter", "autres"];
@@ -130,8 +130,18 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
             </li>
           </ul>
 
-          <div className="nav-liens">
-            <a href="#/recherche">Rechercher (texte ou photo)</a>
+          <div className="nav-recherche">
+            <a className="nav-recherche-texte" href="#/recherche">
+              <IconLoupe size={19} />
+              <span className="nav-recherche-corps">
+                <span className="nav-recherche-titre">Rechercher</span>
+                <span className="nav-recherche-aide">Une marque, un modèle</span>
+              </span>
+            </a>
+            <a className="nav-recherche-photo" href="#/photo" aria-label="Rechercher avec une photo">
+              <IconAppareil size={18} />
+              <span>Photo</span>
+            </a>
           </div>
 
           <div className="nav-identite">
