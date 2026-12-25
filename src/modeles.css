@@ -667,3 +667,16 @@ html[data-modele="frame"] .ed-tiroir-raccourcis { gap: 10px 26px; padding-bottom
 html[data-modele="frame"] .ed-tiroir .recherche-champ input { font-size: 16px; text-overflow: ellipsis; }
 html[data-modele="frame"] .nav-rayons + .nav-identite { margin-top: var(--e4, 32px); }
 html[data-modele="frame"] .ed-tiroir .recherche { margin-bottom: var(--e2); }
+
+/* Panneau Rechercher : vraie feuille posée en haut — bord arrondi, filet, ombre portée, fond de page atténué */
+html[data-modele="frame"] .ed-tiroir-fond { background: rgba(34, 26, 21, 0.5); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html[data-modele="frame"] .ed-tiroir {
+  position: relative; border-radius: 0 0 18px 18px; border-bottom: 1px solid var(--bord);
+  padding-bottom: 34px; box-shadow: 0 24px 48px -12px rgba(34, 26, 21, 0.35);
+}
+html[data-modele="frame"] .ed-tiroir::after {
+  content: ""; position: absolute; left: 50%; bottom: 12px; width: 36px; height: 4px; margin-left: -18px;
+  border-radius: 2px; background: var(--bord);
+}
+html[data-modele="frame"] .ed-tiroir .recherche { margin: var(--e3) 0 0; }
+html[data-modele="frame"] .ed-tiroir { padding-bottom: 44px; } html[data-modele="frame"] .ed-tiroir::after { bottom: 16px; }
