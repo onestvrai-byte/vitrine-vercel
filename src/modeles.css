@@ -755,3 +755,4 @@ html:not([data-modele="classique"]) .sig-embleme.tourne svg.mmeh { animation: ch
 .ed-carte-prix { margin-top: 2px; font-size: .78rem; color: var(--terracotta); letter-spacing: .02em; }
 @media (min-width: 720px) { .ed-cartes { grid-template-columns: repeat(3, 1fr); gap: var(--e6) 22px; } }
 @media (prefers-reduced-motion: reduce) { .ed-carte { animation: none; } .ed-carte-photo img { transition: none; } }
+.ed-carte-photo { border-radius: 14px; } .ed-carte-etat { border-radius: 999px; left: 8px; bottom: 8px; }
