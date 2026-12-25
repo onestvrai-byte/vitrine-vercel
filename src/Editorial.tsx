@@ -78,7 +78,14 @@ function useCoffretDefilant(nbTuiles: number) {
       }));
       // écart entre la place du coffret (en haut) et le milieu de l'écran
       if (zone) milieuDy = co.offsetHeight / 2 - (zone.offsetTop + zone.offsetHeight / 2);
-      lire(); actuel = -1; lancer();
+      lire(); lancer();
+    };
+    // Safari mobile redimensionne la fenêtre quand sa barre d'adresse se replie : on ne remesure
+    // que si la largeur change vraiment (sinon la scène sautait en plein défilement)
+    let largeur = window.innerWidth;
+    const auRedimensionnement = () => {
+      if (Math.abs(window.innerWidth - largeur) < 2) { lire(); lancer(); return; }
+      largeur = window.innerWidth; mesurer();
     };
     // position visée d'après le défilement (0 → coffret fermé, 1 → grille assemblée)
     const lire = () => {
@@ -101,8 +108,8 @@ function useCoffretDefilant(nbTuiles: number) {
         const e = ecarts[i] ?? { dx: 0, dy: 0 };
         const dy = e.dy + milieuDy * (1 - adoucir(borne(p / 0.1)));
         t.style.transform = k >= 1 ? "translate3d(0,0,0)" :
-          `translate3d(${(e.dx * (1 - k)).toFixed(2)}px, ${(dy * (1 - k)).toFixed(2)}px, 0) scale(${(0.18 + 0.82 * k).toFixed(4)})`;
-        t.style.opacity = borne(k * 1.6).toFixed(3);
+          `translate3d(${(e.dx * (1 - k)).toFixed(1)}px, ${(dy * (1 - k)).toFixed(1)}px, 0) scale(${(0.62 + 0.38 * k).toFixed(3)})`;
+        t.style.opacity = borne(k * 1.8).toFixed(2);
         t.style.pointerEvents = k > 0.92 ? "" : "none";
       });
     };
@@ -110,7 +117,7 @@ function useCoffretDefilant(nbTuiles: number) {
     const boucle = () => {
       image = 0;
       const ecart = cible - actuel;
-      actuel = actuel < 0 || Math.abs(ecart) < 0.0008 ? cible : actuel + ecart * 0.2;
+      actuel = actuel < 0 || Math.abs(ecart) < 0.0006 ? cible : actuel + ecart * 0.16;
       appliquer(actuel);
       if (actuel !== cible) image = requestAnimationFrame(boucle);
     };
@@ -119,12 +126,12 @@ function useCoffretDefilant(nbTuiles: number) {
 
     mesurer();
     window.addEventListener("scroll", auDefilement, { passive: true });
-    window.addEventListener("resize", mesurer);
+    window.addEventListener("resize", auRedimensionnement);
     const polices = (document as Document & { fonts?: FontFaceSet }).fonts;
     polices?.ready.then(mesurer).catch(() => undefined);
     return () => {
       window.removeEventListener("scroll", auDefilement);
-      window.removeEventListener("resize", mesurer);
+      window.removeEventListener("resize", auRedimensionnement);
       if (image) cancelAnimationFrame(image);
     };
   }, [nbTuiles]);
@@ -135,10 +142,51 @@ function useCoffretDefilant(nbTuiles: number) {
 function Coffret({ refCoffret }: { refCoffret: Ref<HTMLSpanElement> }) {
   return (
     <span className="cof" ref={refCoffret} aria-hidden="true">
-      <span className="cof-ombre" />
-      <span className="cof-corps" />
-      <span className="cof-lueur" />
-      <span className="cof-couvercle"><span className="cof-lisere" /></span>
+      <svg className="cof-svg" viewBox="0 0 130 110" width="130" height="110">
+        <defs>
+          <linearGradient id="cofFace" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f9dde5" /><stop offset=".55" stopColor="#f1bfcd" /><stop offset="1" stopColor="#e3a2b5" />
+          </linearGradient>
+          <linearGradient id="cofCote" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#dc97ab" /><stop offset="1" stopColor="#c97d93" />
+          </linearGradient>
+          <linearGradient id="cofDessus" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff1f5" /><stop offset=".6" stopColor="#f8d3de" /><stop offset="1" stopColor="#efbccb" />
+          </linearGradient>
+          <linearGradient id="cofReflet" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".55" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id="cofSol" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#3c1e14" stopOpacity=".28" /><stop offset="1" stopColor="#3c1e14" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="cofHalo" cx="50%" cy="60%" r="50%">
+            <stop offset="0" stopColor="#fff6e8" stopOpacity=".95" /><stop offset="1" stopColor="#fff6e8" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="63" cy="101" rx="54" ry="6" fill="url(#cofSol)" />
+        {/* intérieur, visible à l'ouverture */}
+        <polygon points="14,50 28,42 112,42 98,50" fill="#b9657f" />
+        <ellipse className="cof-halo" cx="63" cy="44" rx="44" ry="16" fill="url(#cofHalo)" />
+        {/* papier de soie qui dépasse quand le couvercle s'ouvre */}
+        <g className="cof-soie">
+          <path d="M26 48 C34 30 46 36 52 24 C58 34 66 28 74 20 C80 32 92 30 100 44 Z" fill="#fffaf3" />
+          <path d="M40 46 C48 34 56 38 63 28 C70 38 80 34 88 44 Z" fill="#f6ece0" />
+        </g>
+        {/* corps */}
+        <rect x="14" y="50" width="84" height="46" rx="1.5" fill="url(#cofFace)" />
+        <polygon points="98,50 112,42 112,88 98,96" fill="url(#cofCote)" />
+        <rect x="14" y="50" width="84" height="46" fill="url(#cofReflet)" opacity=".35" />
+        <line x1="98" y1="50" x2="98" y2="96" stroke="#c98196" strokeWidth=".6" />
+        {/* couvercle */}
+        <g className="cof-couv">
+          <polygon points="9,38 25,29 118,29 102,38" fill="url(#cofDessus)" />
+          <rect x="9" y="38" width="93" height="14" rx="1.5" fill="url(#cofFace)" />
+          <polygon points="102,38 118,29 118,43 102,52" fill="url(#cofCote)" />
+          <rect x="9" y="38" width="93" height="14" fill="url(#cofReflet)" opacity=".5" />
+          <rect x="9" y="48.4" width="93" height="1.4" fill="#b5674a" opacity=".8" />
+          <polygon points="102,48.4 118,39.4 118,40.8 102,49.8" fill="#9c5640" opacity=".8" />
+        </g>
+      </svg>
     </span>
   );
 }

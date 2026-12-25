@@ -853,3 +853,18 @@ html[data-modele="frame"] .entete.entete-centre {
 /* Le flou derrière le bandeau coûte cher pendant l'animation : bandeau opaque à la place */
 html[data-modele="frame"] .entete.entete-centre { background: rgba(246, 241, 233, 0.985); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .acc-coffret-zone { will-change: transform; transform-origin: 50% 40%; z-index: 2; }
+
+/* Coffret en volume (SVG) */
+.acc-coffret-zone { height: 128px; padding-top: 6px; }
+.cof { width: 130px; height: 110px; transform: none; }
+.cof > span { display: none; }
+.cof-svg { display: block; overflow: visible; }
+.cof-couv { transform-box: view-box; transform-origin: 118px 43px;
+  transform: translate(calc(var(--ouv, 0) * 14px), calc(var(--ouv, 0) * -16px)) rotate(calc(var(--ouv, 0) * 24deg)); }
+.cof-soie { transform: translateY(calc((1 - var(--ouv, 0)) * 26px)); opacity: var(--ouv, 0); }
+.cof-halo { opacity: calc(var(--ouv, 0) * .9); }
+.cof-couv, .cof-soie { will-change: transform; }
+/* Hauteur fixe (petite fenêtre Safari) : ne bouge pas quand la barre d'adresse se replie */
+@supports not (height: 100svh) { .acc-scene-colle { height: calc(100vh - var(--entete-h, 60px)); } }
+.cof-couv { transform: translate(calc(var(--ouv, 0) * 10px), calc(var(--ouv, 0) * -12px)) rotate(calc(var(--ouv, 0) * 16deg)); }
+.acc-coffret-zone { height: 140px; padding-top: 14px; } .acc-scene-colle .acc-grille { margin-top: 4px; }
