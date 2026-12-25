@@ -153,3 +153,24 @@ export const Galet = ({ size = 44 }: { size?: number }) => {
     </svg>
   );
 };
+
+/* Emblème « Mme H · rose dragée » (variantes Éditorial / Portfolio) : lavis d'aquarelle rose dragée
+   et calligraphie « Mme H » (police Great Vibes, licence libre OFL, auto-hébergée). Dessin original. */
+export const MmeHDragee = ({ hauteur = 40 }: { hauteur?: number }) => {
+  const k = useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    <svg height={hauteur} width={hauteur * 1.5} viewBox="0 0 72 48" aria-hidden="true" className="mmeh" style={{ overflow: "visible" }}>
+      <defs>
+        <filter id={`w${k}`} x="-20%" y="-30%" width="140%" height="160%">
+          <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="21" />
+          <feDisplacementMap in="SourceGraphic" scale="4" />
+          <feGaussianBlur stdDeviation=".55" />
+        </filter>
+      </defs>
+      <ellipse cx="36" cy="24" rx="31" ry="16" fill="#f8cbd8" opacity=".95" filter={`url(#w${k})`} />
+      <ellipse cx="37" cy="25" rx="23" ry="10" fill="#f2adc1" opacity=".55" filter={`url(#w${k})`} />
+      <text x="36" y="29" textAnchor="middle" fontFamily="'Vitrine Script', cursive" fontSize="18"
+        fill="#3d2430" stroke="#3d2430" strokeWidth=".32" strokeLinejoin="round">Mme H</text>
+    </svg>
+  );
+};
