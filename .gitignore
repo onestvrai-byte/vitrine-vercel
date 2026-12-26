@@ -2,3 +2,8 @@ node_modules
 dist
 .vercel
 .DS_Store
+.env
+.env.*
+publier-auto.bat
+publier-auto.ps1
+publier-auto.log
