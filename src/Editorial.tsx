@@ -228,7 +228,6 @@ function Cadran({ secteurs }: { secteurs: Secteur[] }) {
           <button className="cad-fleche" onClick={() => decaler(1)} aria-label="Rayon suivant">›</button>
         </div>
         <a className="cad-entrer" href={s.href}>Entrer <span aria-hidden="true">→</span></a>
-        <p className="cad-indice" aria-hidden="true">Faites tourner du doigt</p>
       </div>
       <nav className="sr-only" aria-label="Tous les rayons">
         {secteurs.map((x) => <a key={x.id} href={x.href}>{x.nom}</a>)}
