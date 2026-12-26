@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { boutique, categories, type Article, type Categorie } from "../data/catalogue";
 import { useArticles } from "./donnees";
-import { IconFermer, IconSnap, IconTikTok, IconWhatsApp } from "./icons";
+import { IconFermer, IconSnap, IconTikTok, IconWhatsApp, MmeHDragee } from "./icons";
 import { BarreRecherche } from "./Recherche";
 
 export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
@@ -152,37 +152,108 @@ function Coffret({ refCoffret }: { refCoffret: Ref<HTMLSpanElement> }) {
   );
 }
 
+/* ---------- Cadran d'accueil : le logo au centre, les rayons autour d'un cercle.
+   On le fait tourner du doigt (il s'arrête sur le rayon le plus proche), on touche un nom pour
+   l'amener en haut, ou on utilise les flèches. Le rayon en haut s'affiche en grand avec « Entrer ». */
+type Secteur = { id: string; nom: string; href: string; detail?: string };
+const PAS = (n: number) => 360 / n;
+const modulo = (v: number, n: number) => ((v % n) + n) % n;
+
+function Cadran({ secteurs }: { secteurs: Secteur[] }) {
+  const n = secteurs.length;
+  const [angle, setAngle] = useState(0);
+  const [glisse, setGlisse] = useState(false);
+  const zone = useRef<HTMLDivElement>(null);
+  const geste = useRef<{ depart: number; base: number; x: number; y: number; bouge: boolean; cible: number | null } | null>(null);
+  const actif = modulo(Math.round(-angle / PAS(n)), n);
+  const s = secteurs[actif];
+
+  const angleDu = (x: number, y: number) => {
+    const r = zone.current!.getBoundingClientRect();
+    return (Math.atan2(y - (r.top + r.height / 2), x - (r.left + r.width / 2)) * 180) / Math.PI;
+  };
+  const amener = (i: number) => {
+    const cible = -i * PAS(n);
+    const ecart = modulo(cible - angle + 180, 360) - 180;
+    setAngle(angle + ecart);
+  };
+  const decaler = (d: number) => setAngle(Math.round(angle / PAS(n)) * PAS(n) - d * PAS(n));
+
+  const appui = (e: React.PointerEvent) => {
+    const touche = (e.target as HTMLElement).closest("[data-i]") as HTMLElement | null;
+    geste.current = { depart: angleDu(e.clientX, e.clientY), base: angle, x: e.clientX, y: e.clientY, bouge: false,
+      cible: touche ? Number(touche.dataset.i) : null };
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  };
+  const deplacement = (e: React.PointerEvent) => {
+    const g = geste.current; if (!g) return;
+    if (!g.bouge && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 6) return;
+    if (!g.bouge) { g.bouge = true; setGlisse(true); }
+    let d = angleDu(e.clientX, e.clientY) - g.depart;
+    d = modulo(d + 180, 360) - 180;
+    g.depart += d; g.base += d;
+    setAngle(g.base);
+  };
+  const relache = () => {
+    const g = geste.current; geste.current = null;
+    if (!g) return;
+    if (g.bouge) { setGlisse(false); setAngle(Math.round(g.base / PAS(n)) * PAS(n)); return; }
+    if (g.cible === null) return;
+    const i = g.cible;
+    if (i === actif) window.location.hash = s.href.slice(1); else amener(i);
+  };
+
+  return (
+    <section className="cad" aria-label="Les rayons">
+      <div ref={zone} className={`cad-zone${glisse ? " cad-glisse" : ""}`}
+        onPointerDown={appui} onPointerMove={deplacement} onPointerUp={relache}
+        onPointerCancel={() => { geste.current = null; setGlisse(false); setAngle(Math.round(angle / PAS(n)) * PAS(n)); }}>
+        <span className="cad-cercle" aria-hidden="true" />
+        <span className="cad-cercle cad-cercle-in" style={{ transform: `rotate(${angle}deg)` }} aria-hidden="true" />
+        <span className="cad-logo" aria-hidden="true"><MmeHDragee hauteur={56} /></span>
+        {secteurs.map((x, i) => (
+          <span key={x.id} data-i={i} className={`cad-point${i === actif ? " actif" : ""}`}
+            style={{ ["--t" as string]: `${i * PAS(n) + angle}deg` }} aria-hidden="true">
+            <span className="cad-pastille" />
+            <span className="cad-nom">{x.nom}</span>
+          </span>
+        ))}
+      </div>
+
+      <div className="cad-info" aria-live="polite">
+        <p className="cad-meta">{String(actif + 1).padStart(2, "0")}{s.detail ? ` · ${s.detail}` : ""}</p>
+        <div className="cad-titre-ligne">
+          <button className="cad-fleche" onClick={() => decaler(-1)} aria-label="Rayon précédent">‹</button>
+          <h2 className="cad-titre" key={s.id}>{s.nom}</h2>
+          <button className="cad-fleche" onClick={() => decaler(1)} aria-label="Rayon suivant">›</button>
+        </div>
+        <a className="cad-entrer" href={s.href}>Entrer <span aria-hidden="true">→</span></a>
+        <p className="cad-indice" aria-hidden="true">Faites tourner du doigt</p>
+      </div>
+      <nav className="sr-only" aria-label="Tous les rayons">
+        {secteurs.map((x) => <a key={x.id} href={x.href}>{x.nom}</a>)}
+      </nav>
+    </section>
+  );
+}
+
 export function AccueilEditorial() {
-  const { articles, retours } = useArticles();
+  const { retours } = useArticles();
 
 
-  const { scene, colle, coffret, grilleRef } = useCoffretDefilant(ORDRE_RAYONS.length + 1);
   const pluriel = (n: number, mot: string) => (n > 0 ? `${n} ${mot}${n > 1 ? "s" : ""}` : undefined);
+  const secteurs: Secteur[] = [
+    ...ORDRE_RAYONS.flatMap((id) => {
+      const cat = categories.find((c) => c.id === id);
+      return cat ? [{ id, nom: cat.nom, href: `#/c/${cat.id}`, detail: cat.marques?.length ? `${cat.marques.length} marques` : descriptionRayon(cat) }] : [];
+    }),
+    { id: "retours", nom: "Retours clients", href: "#/retours", detail: pluriel(retours.length, "retour") ?? "Ils en parlent" },
+  ];
 
   return (
     <main className="ed-page acc">
       <h1 className="sr-only">{boutique.pseudo} · {boutique.slogan}</h1>
-
-
-      <section ref={scene} className="acc-scene">
-        <div ref={colle} className="acc-scene-colle">
-          <div className="acc-coffret-zone">
-            <Coffret refCoffret={coffret} />
-            <p className="acc-indice" aria-hidden="true">Faites défiler</p>
-          </div>
-        <section ref={grilleRef} className="acc-grille" aria-label="Les rayons">
-          {ORDRE_RAYONS.map((id, i) => {
-            const cat = categories.find((c) => c.id === id);
-            if (!cat) return null;
-            return <Tuile key={id} href={`#/c/${cat.id}`} numero={String(i + 1).padStart(2, "0")} nom={cat.nom}
-              detail={pluriel(articles.filter((a) => a.categorie === id).length, "pièce")}
-              large={i === 0} ton={TONS[i]} ordre={i} />;
-          })}
-          <Tuile href="#/retours" numero={String(ORDRE_RAYONS.length + 1).padStart(2, "0")} nom="Retours clients"
-            detail={pluriel(retours.length, "retour")} ton={TONS[4]} ordre={ORDRE_RAYONS.length} />
-        </section>
-        </div>
-      </section>
+      <Cadran secteurs={secteurs} />
 
       <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
         <span className="acc-badge acc-badge-sombre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</span>

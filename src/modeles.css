@@ -877,3 +877,43 @@ html[data-modele="frame"] .entete.entete-centre { background: rgba(246, 241, 233
 .cof-lueur { bottom: 56px; left: 4px; right: 4px; background: radial-gradient(ellipse at center, rgba(255, 238, 214, .95), rgba(255, 238, 214, 0) 70%); }
 .cof-ombre { left: -6px; right: -6px; }
 .acc-coffret-zone { height: 128px; padding-top: 34px; }
+
+/* ---------- Cadran d'accueil (variante éditoriale) ---------- */
+html[data-modele="frame"] .cad { --taille: min(76vw, 300px, 46svh); --r: calc(var(--taille) / 2);
+  display: flex; flex-direction: column; align-items: center; padding: clamp(18px, 4svh, 40px) 16px 28px;
+  min-height: calc(100svh - var(--entete-h, 64px)); justify-content: center; }
+html[data-modele="frame"] .cad-zone { position: relative; width: calc(var(--taille) + 120px); height: calc(var(--taille) + 70px);
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+html[data-modele="frame"] .cad-glisse { cursor: grabbing; }
+html[data-modele="frame"] .cad-cercle { position: absolute; left: 50%; top: 50%; width: var(--taille); height: var(--taille);
+  margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1); border-radius: 50%; border: 1px solid #d9c9bb; }
+html[data-modele="frame"] .cad-cercle-in { width: calc(var(--taille) - 52px); height: calc(var(--taille) - 52px);
+  margin: calc(var(--r) * -1 + 26px) 0 0 calc(var(--r) * -1 + 26px); border: 1px dashed #e7c3cd;
+  transition: transform .55s cubic-bezier(.2,.8,.2,1); }
+html[data-modele="frame"] .cad-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+html[data-modele="frame"] .cad-point { position: absolute; left: 50%; top: 50%; width: 132px; margin-left: -66px; margin-top: -8px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; cursor: pointer;
+  transform: rotate(var(--t)) translateY(calc(var(--r) * -1)) rotate(calc(var(--t) * -1));
+  transition: transform .55s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+html[data-modele="frame"] .cad-glisse .cad-point, html[data-modele="frame"] .cad-glisse .cad-cercle-in { transition: none; }
+html[data-modele="frame"] .cad-pastille { width: 7px; height: 7px; border-radius: 50%; background: #d9c9bb; transition: all .3s; }
+html[data-modele="frame"] .cad-nom { font-family: "Vitrine Editorial", serif; font-style: italic; font-size: 17px; color: #8f7b6f;
+  line-height: 1.1; transition: color .3s, font-size .3s; white-space: nowrap; }
+html[data-modele="frame"] .cad-point.actif .cad-pastille { width: 12px; height: 12px; background: #b5674a; }
+html[data-modele="frame"] .cad-point.actif .cad-nom { font-style: normal; font-size: 21px; color: #2e2320; }
+html[data-modele="frame"] .cad-info { text-align: center; margin-top: clamp(4px, 2svh, 24px); width: 100%; }
+html[data-modele="frame"] .cad-meta { font-size: 10.5px; letter-spacing: .28em; text-transform: uppercase; color: #9c8577; }
+html[data-modele="frame"] .cad-titre-ligne { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 14px; }
+html[data-modele="frame"] .cad-titre { font-family: "Vitrine Editorial", serif; font-weight: 500; font-size: clamp(34px, 10vw, 42px);
+  line-height: 1.1; min-width: 0; animation: cad-arrive .45s ease both; }
+@keyframes cad-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+html[data-modele="frame"] .cad-fleche { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #e0d3c6; background: transparent;
+  color: #8f7b6f; font-size: 22px; line-height: 1; display: grid; place-items: center; flex: none; }
+html[data-modele="frame"] .cad-entrer { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 auto;
+  width: min(280px, 78vw); height: 52px; border-radius: 26px; background: #2e2320; color: #f6f0e8; text-decoration: none;
+  font-family: "Vitrine Editorial", serif; font-size: 19px; }
+html[data-modele="frame"] .cad-indice { margin-top: 14px; font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: #b3a091; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-modele="frame"] .cad-point, html[data-modele="frame"] .cad-cercle-in { transition: none; }
+  html[data-modele="frame"] .cad-titre { animation: none; }
+}
