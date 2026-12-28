@@ -30,6 +30,9 @@ const SYNONYMES: Record<string, string> = {
   sac: "sacs", bag: "sacs", bags: "sacs", pochette: "sacs", "sac a main": "sacs",
   vetement: "pret a porter", vetements: "pret a porter", habits: "pret a porter", pap: "pret a porter",
   veste: "pret a porter", pull: "pret a porter", robe: "pret a porter",
+  bijou: "bijoux", jewelry: "bijoux", bague: "bijoux bagues", bagues: "bijoux bagues", collier: "bijoux colliers",
+  colliers: "bijoux colliers", bracelet: "bijoux bracelets", bracelets: "bijoux bracelets",
+  "boucle d oreille": "bijoux boucles oreilles", "boucles d oreilles": "bijoux boucles oreilles", boucles: "bijoux boucles oreilles",
   deco: "autres decoration", decoration: "autres decoration", vaisselle: "autres vaisselle",
   assiette: "autres vaisselle", plaid: "autres literie", couverture: "autres literie", literie: "autres literie",
 };

@@ -125,6 +125,17 @@ export const categories: Categorie[] = [
       // { id: "vestes", nom: "Vestes", couleur: "#7d8b6a" },
     ],
   },
+  {
+    id: "bijoux",
+    nom: "Bijoux",
+    description: "Bagues, colliers, bracelets",
+    sousCategories: [
+      { id: "bagues", nom: "Bagues", couleur: "#c9a24a" },
+      { id: "colliers", nom: "Colliers", couleur: "#b8977a" },
+      { id: "bracelets", nom: "Bracelets", couleur: "#9c6b4e" },
+      { id: "boucles-oreilles", nom: "Boucles d’oreilles", couleur: "#e3a3b5" },
+    ],
+  },
 ];
 
 export type CategorieId = string;
@@ -134,7 +145,7 @@ export type Article = {
   reference: string;       // affichée dans le badge sombre
   titre: string;
   marque?: string;         // facultatif : écrire la marque exactement comme dans marquesSacs ou marquesChaussures
-  categorie: CategorieId;  // "chaussures", "sacs", "pret-a-porter" ou "autres"
+  categorie: CategorieId;  // "chaussures", "sacs", "pret-a-porter", "bijoux" ou "autres"
   sousCategorie?: string;  // facultatif : l'id d'une sous-catégorie ci-dessus
   prix?: string;           // ex. "180 €" — laisser vide pour "Prix sur demande"
   description?: string;
@@ -157,7 +168,7 @@ const photos = (prefixe: string, nombre: number) =>
     reference: "001",                      // affichée dans le badge sombre
     titre: "Titre de l'article",
     marque: "",                            // facultatif : un nom de marquesSacs ou marquesChaussures
-    categorie: "chaussures",               // "chaussures", "sacs", "pret-a-porter" ou "autres"
+    categorie: "chaussures",               // "chaussures", "sacs", "pret-a-porter", "bijoux" ou "autres"
     sousCategorie: "baskets",              // facultatif : "baskets", "claquettes", "bottes", "mocassins", "sandales", "escarpins", "mules", "talons"
     prix: "",                              // ex. "180 €" — vide = "Prix sur demande"
     description: "Matière, taille, état…",

@@ -8,7 +8,7 @@ import { useArticles } from "./donnees";
 import { IconFermer, IconSnap, IconTikTok, IconWhatsApp, MmeHDragee } from "./icons";
 import { BarreRecherche } from "./Recherche";
 
-export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "autres"];
+export const ORDRE_RAYONS = ["chaussures", "sacs", "pret-a-porter", "bijoux", "autres"];
 
 /* Sous-titre d'un rayon dans les variantes éditoriales : pour les Sacs, le nombre de marques
    plutôt que « Pièces du moment » (aucune formule « du moment » / « Sélection »). Classique garde son texte. */
@@ -159,9 +159,9 @@ type Secteur = { id: string; nom: string; href: string; detail?: string };
 const PAS = (n: number) => 360 / n;
 const modulo = (v: number, n: number) => ((v % n) + n) % n;
 
-function Cadran({ secteurs }: { secteurs: Secteur[] }) {
+function Cadran({ secteurs, depart }: { secteurs: Secteur[]; depart?: string }) {
   const n = secteurs.length;
-  const [angle, setAngle] = useState(0);
+  const [angle, setAngle] = useState(() => -Math.max(0, secteurs.findIndex((x) => x.id === depart)) * PAS(n));
   const [glisse, setGlisse] = useState(false);
   const zone = useRef<HTMLDivElement>(null);
   const geste = useRef<{ depart: number; base: number; x: number; y: number; bouge: boolean; cible: number | null } | null>(null);
@@ -252,7 +252,7 @@ export function AccueilEditorial() {
   return (
     <main className="ed-page acc">
       <h1 className="sr-only">{boutique.pseudo} · {boutique.slogan}</h1>
-      <Cadran secteurs={secteurs} />
+      <Cadran secteurs={secteurs} depart="sacs" />
 
       <section className="acc-conciergerie" aria-labelledby="acc-conciergerie-titre">
         <span className="acc-badge acc-badge-sombre">Conciergerie · {boutique.disponibilite.replace(/^Disponible\s*/i, "")}</span>
