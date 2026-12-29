@@ -917,3 +917,12 @@ html[data-modele="frame"] .cad-indice { margin-top: 14px; font-size: 10px; lette
   html[data-modele="frame"] .cad-point, html[data-modele="frame"] .cad-cercle-in { transition: none; }
   html[data-modele="frame"] .cad-titre { animation: none; }
 }
+
+/* ---------- Fond photo de l'accueil, sous un léger voile crème ---------- */
+html[data-modele="frame"] .acc .cad {
+  background:
+    linear-gradient(rgba(246, 240, 232, .74), rgba(246, 240, 232, .80)),
+    url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
+}
+html[data-modele="frame"] .acc .cad { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
+html[data-modele="frame"] .acc { overflow-x: clip; }
