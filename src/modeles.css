@@ -951,19 +951,20 @@ html[data-modele="frame"] .acc .cad {
     url("/images/fond-accueil-2.jpg") center 30% / cover no-repeat;
 }
 
-/* ---------- Accueil : un seul fond continu (crème en haut → rose dragée texturé en bas) ----------
-   Posé sur le conteneur de l'accueil + pied de page, pour qu'il n'y ait aucune ligne de raccord.
-   La photo est sur un calque à part qui s'efface vers le transparent. */
+/* ---------- Accueil : un seul fond continu, crème en haut → lavis rose dragée en bas ----------
+   Le lavis reprend l'aquarelle du logo Mme H (bords irréguliers, deux tons de rose), avec un grain de papier.
+   Posé sur le conteneur de l'accueil + pied de page : aucune ligne de raccord. */
 html[data-modele="frame"] :has(> .acc + .pied) {
   background:
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cfilter%20id%3D%22g%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.45%20%200%200%200%200%20.22%20%200%200%200%200%20.3%20%200%200%200%20.55%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23g%29%22%20opacity%3D%22.22%22/%3E%3C/svg%3E"),
-    radial-gradient(70% 35% at 10% 78%, rgba(242, 173, 193, .45), rgba(242, 173, 193, 0) 70%),
-    radial-gradient(80% 40% at 95% 92%, rgba(236, 160, 182, .45), rgba(236, 160, 182, 0) 70%),
-    linear-gradient(to bottom, #f6f1e9 0, #f6f1e9 calc(100svh - 120px), #f6e6e7 calc(100svh + 40px), #f3d2da calc(100svh + 420px), #efc0ce 100%);
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%3E%3Cfilter%20id%3D%22g%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.85%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22/%3E%3CfeColorMatrix%20values%3D%220%200%200%200%20.45%20%200%200%200%200%20.22%20%200%200%200%200%20.3%20%200%200%200%20.55%200%22/%3E%3C/filter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23g%29%22%20opacity%3D%22.2%22/%3E%3C/svg%3E"),
+    url("/images/aquarelle-rose.svg") center bottom / 100% calc(100% - 100svh + 260px) no-repeat,
+    linear-gradient(to bottom, #f6f1e9 0, #f6f1e9 calc(100svh - 120px), #f7e7e8 calc(100svh + 80px), #f5d9df 100%);
+  background-repeat: repeat, no-repeat, no-repeat;
 }
+/* Sous la barre de Safari et au rebond du défilement : même rose, plus de bande blanche */
+html[data-modele="frame"]:has(.acc + .pied), html[data-modele="frame"]:has(.acc + .pied) body { background-color: #f5d9df; }
 html[data-modele="frame"] .acc, html[data-modele="frame"] .acc + .pied { background: transparent; }
-html[data-modele="frame"] .acc + .pied { margin-top: 0; border-top: 0; }
+html[data-modele="frame"] .acc + .pied { margin-top: 0; border-top: 0; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
 html[data-modele="frame"] .acc + .pied, html[data-modele="frame"] .acc + .pied .pied-mention { color: #6e4a55; }
 html[data-modele="frame"] .acc .cad { position: relative; isolation: isolate; background: none; }
 html[data-modele="frame"] .acc .cad::before {
