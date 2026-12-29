@@ -926,3 +926,14 @@ html[data-modele="frame"] .acc .cad {
 }
 html[data-modele="frame"] .acc .cad { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 html[data-modele="frame"] .acc { overflow-x: clip; }
+/* Fondu progressif : la photo s'efface en douceur vers le crème en haut et en bas, sans bord net */
+html[data-modele="frame"] .acc .cad {
+  background:
+    linear-gradient(to bottom,
+      rgba(246, 240, 232, .92) 0%,
+      rgba(246, 240, 232, .74) 14%,
+      rgba(246, 240, 232, .76) 60%,
+      rgba(246, 240, 232, .90) 82%,
+      rgb(246, 240, 232) 100%),
+    url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
+}
