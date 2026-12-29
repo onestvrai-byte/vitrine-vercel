@@ -922,7 +922,7 @@ html[data-modele="frame"] .cad-indice { margin-top: 14px; font-size: 10px; lette
 html[data-modele="frame"] .acc .cad {
   background:
     linear-gradient(rgba(246, 240, 232, .74), rgba(246, 240, 232, .80)),
-    url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
+    url("/images/fond-accueil-2.jpg") center 30% / cover no-repeat;
 }
 html[data-modele="frame"] .acc .cad { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
 html[data-modele="frame"] .acc { overflow-x: clip; }
@@ -935,7 +935,7 @@ html[data-modele="frame"] .acc .cad {
       rgba(246, 240, 232, .76) 60%,
       rgba(246, 240, 232, .90) 82%,
       rgb(246, 240, 232) 100%),
-    url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
+    url("/images/fond-accueil-2.jpg") center 30% / cover no-repeat;
 }
 /* Haut aussi en fondu : la photo part de la couleur exacte du bandeau, sans ligne de séparation */
 html[data-modele="frame"] .acc .cad {
@@ -948,5 +948,5 @@ html[data-modele="frame"] .acc .cad {
       rgba(246, 241, 233, .76) 60%,
       rgba(246, 241, 233, .90) 82%,
       rgb(246, 241, 233) 100%),
-    url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
+    url("/images/fond-accueil-2.jpg") center 30% / cover no-repeat;
 }
