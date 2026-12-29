@@ -937,3 +937,16 @@ html[data-modele="frame"] .acc .cad {
       rgb(246, 240, 232) 100%),
     url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
 }
+/* Haut aussi en fondu : la photo part de la couleur exacte du bandeau, sans ligne de séparation */
+html[data-modele="frame"] .acc .cad {
+  background:
+    linear-gradient(to bottom,
+      rgb(246, 241, 233) 0%,
+      rgba(246, 241, 233, .93) 6%,
+      rgba(246, 241, 233, .80) 16%,
+      rgba(246, 241, 233, .75) 28%,
+      rgba(246, 241, 233, .76) 60%,
+      rgba(246, 241, 233, .90) 82%,
+      rgb(246, 241, 233) 100%),
+    url("/images/fond-accueil.jpg") center 22% / cover no-repeat;
+}
