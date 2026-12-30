@@ -1017,3 +1017,14 @@ html[data-modele="frame"]:has(.acc) .entete.defile::before { bottom: -18px; }
 
 /* Fiche article : plus de statut « Disponible / Sur commande » (sauf Classique, inchangé) */
 html:not([data-modele="classique"]) .fiche-meta + .etiquette { display: none; }
+
+/* Accueil : meilleure lisibilité des textes du cadran sur la photo (couleurs plus soutenues + léger halo crème) */
+html[data-modele="frame"] .acc .cad-nom { color: #4a3a33; text-shadow: 0 0 10px rgba(246, 241, 233, .95), 0 0 3px rgba(246, 241, 233, .9); }
+html[data-modele="frame"] .acc .cad-point.actif .cad-nom { color: #1f1714; }
+html[data-modele="frame"] .acc .cad-pastille { background: #b9a08e; }
+html[data-modele="frame"] .acc .cad-point.actif .cad-pastille { background: #a5543a; }
+html[data-modele="frame"] .acc .cad-cercle { border-color: #b9a08e; }
+html[data-modele="frame"] .acc .cad-cercle-in { border-color: #d99bb0; }
+html[data-modele="frame"] .acc .cad-meta { color: #5e4a40; font-weight: 600; text-shadow: 0 0 8px rgba(246, 241, 233, .95); }
+html[data-modele="frame"] .acc .cad-titre { color: #1f1714; text-shadow: 0 0 14px rgba(246, 241, 233, .9); }
+html[data-modele="frame"] .acc .cad-fleche { color: #3d2f29; border-color: #b9a08e; background: rgba(246, 241, 233, .6); }
