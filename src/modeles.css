@@ -979,3 +979,16 @@ html[data-modele="frame"] .acc .cad::before {
 /* Menu latéral épuré : logo seul en haut, rayons sans numéro ni description */
 .nav-rayon { grid-template-columns: 1fr 20px; }
 .nav-signature .sig-embleme svg { width: 66px !important; height: auto !important; }
+
+/* Accueil : le bandeau du haut se fond dans la photo (dégradé, pas de coupure nette) */
+html[data-modele="frame"]:has(.acc) .entete,
+html[data-modele="frame"]:has(.acc) .entete.defile {
+  background: transparent; border-bottom-color: transparent;
+  -webkit-backdrop-filter: none; backdrop-filter: none; isolation: isolate;
+}
+html[data-modele="frame"]:has(.acc) .entete::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: -56px; z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgb(246, 241, 233) 0%, rgba(246, 241, 233, .97) 50%, rgba(246, 241, 233, .75) 68%,
+    rgba(246, 241, 233, .35) 85%, rgba(246, 241, 233, 0) 100%);
+}
