@@ -992,3 +992,12 @@ html[data-modele="frame"]:has(.acc) .entete::before {
     rgb(246, 241, 233) 0%, rgba(246, 241, 233, .97) 50%, rgba(246, 241, 233, .75) 68%,
     rgba(246, 241, 233, .35) 85%, rgba(246, 241, 233, 0) 100%);
 }
+
+/* Menu latéral : univers aux bords arrondis, comme le panneau de recherche */
+html[data-modele="frame"] .nav-tiroir { border-radius: 0 28px 28px 0; overflow: hidden; }
+html[data-modele="frame"] .nav-recherche { border-radius: 999px; overflow: hidden; }
+html[data-modele="frame"] .nav-recherche-texte { padding-left: 20px; }
+html[data-modele="frame"] .nav-recherche-photo { border-left: 0; min-width: 58px; padding-right: 18px; }
+html[data-modele="frame"] .nav-recherche a:active { background: rgba(34, 26, 21, .05); }
+html[data-modele="frame"] .nav-bas { border-top: 0; background: transparent; padding-left: 20px; padding-right: 20px; }
+html[data-modele="frame"] .nav-whatsapp { border-radius: 999px; }
