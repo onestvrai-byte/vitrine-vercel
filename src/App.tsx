@@ -280,10 +280,9 @@ function Catalogue({ categorieId, marqueInitiale, sousInitiale }: { categorieId:
     <>
       <EnTete titre={cat?.nom ?? "Catalogue"} avecRetour />
       <main className="page">
-        <h1 className="grand-titre">{cat?.nom ?? "Tout le catalogue"}</h1>
+        <h1 className={modele === "frame" && cat ? "sr-only" : "grand-titre"}>{cat?.nom ?? "Tout le catalogue"}</h1>
         {modele === "frame" && cat ? (
           <>
-            <p className="sous-titre">{descriptionRayon(cat)}</p>
             <FiltresEditoriaux cat={cat} marque={marque} setMarque={setMarque} sous={sous} setSous={setSous} />
             <p className="ed-compte-liste">{chargement ? "Chargement…" : liste.length ? `${liste.length} pièce${liste.length > 1 ? "s" : ""}` : ""}</p>
           </>

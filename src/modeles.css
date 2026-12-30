@@ -1028,3 +1028,12 @@ html[data-modele="frame"] .acc .cad-cercle-in { border-color: #d99bb0; }
 html[data-modele="frame"] .acc .cad-meta { color: #5e4a40; font-weight: 600; text-shadow: 0 0 8px rgba(246, 241, 233, .95); }
 html[data-modele="frame"] .acc .cad-titre { color: #1f1714; text-shadow: 0 0 14px rgba(246, 241, 233, .9); }
 html[data-modele="frame"] .acc .cad-fleche { color: #3d2f29; border-color: #b9a08e; background: rgba(246, 241, 233, .6); }
+
+/* Page d'un rayon : plus de grand titre ni de description ; la bande des sous-catégories est tout en haut
+   et reste collée sous le bandeau pendant le défilement */
+html[data-modele="frame"] .page:has(> .ed-filtres) { padding-top: 0; }
+html[data-modele="frame"] .page > .ed-filtres .ed-onglets {
+  position: sticky; top: var(--entete-h, 64px); z-index: 5; background: var(--fond); margin-top: 0;
+}
+html[data-modele="frame"] .page > .ed-filtres { margin-top: 0; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
