@@ -53,11 +53,6 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
         <div className="nav-haut">
           <span className="nav-signature">
             <span key={ouvert ? "ouvert" : "ferme"} className={"sig-embleme" + (ouvert ? " tourne" : "")}><MmeHDragee hauteur={38} /></span>
-            <span className="sig-filet" aria-hidden="true" />
-            <span className="nav-sig-texte">
-              <span className="sig-pseudo">{boutique.pseudo.replace(/^@/, "")}</span>
-              <span className="sig-slogan">{boutique.slogan}</span>
-            </span>
           </span>
           <button ref={fermerBtn} className="nav-fermer" onClick={onFermer} aria-label="Fermer le menu">
             <IconFermer size={20} /> <span>Fermer</span>
@@ -87,10 +82,8 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
               return (
                 <li key={id} className={ouvertIci ? "ouvert" : ""}>
                   <button className="nav-rayon" onClick={() => basculerRayon(id)} aria-expanded={ouvertIci}>
-                    <span className="nav-num">N°0{i + 1}</span>
                     <span className="nav-rayon-texte">
                       <span className="nav-rayon-nom">{cat.nom}</span>
-                      <span className="nav-rayon-desc">{descriptionRayon(cat)}</span>
                     </span>
                     <Chevron ouvert={ouvertIci} />
                   </button>
@@ -131,10 +124,8 @@ export function TiroirNavigation({ ouvert, onFermer }: { ouvert: boolean; onFerm
             })}
             <li>
               <a className="nav-rayon" href="#/retours">
-                <span className="nav-num">N°0{ORDRE.length + 1}</span>
                 <span className="nav-rayon-texte">
                   <span className="nav-rayon-nom">Retours clients</span>
-                  <span className="nav-rayon-desc">Tailles, qualité, déballages{retours.length ? ` · ${retours.length} retour${retours.length > 1 ? "s" : ""}` : ""}</span>
                 </span>
                 <span aria-hidden="true" />
               </a>

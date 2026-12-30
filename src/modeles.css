@@ -975,3 +975,7 @@ html[data-modele="frame"] .acc .cad::before {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 5%, #000 18%, #000 62%, rgba(0,0,0,.4) 84%, transparent 100%);
           mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.35) 5%, #000 18%, #000 62%, rgba(0,0,0,.4) 84%, transparent 100%);
 }
+
+/* Menu latéral épuré : logo seul en haut, rayons sans numéro ni description */
+.nav-rayon { grid-template-columns: 1fr 20px; }
+.nav-signature .sig-embleme svg { width: 66px !important; height: auto !important; }
