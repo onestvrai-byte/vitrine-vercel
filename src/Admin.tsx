@@ -276,7 +276,6 @@ function Formulaire({ onDeconnexion, onEdition }: { onDeconnexion: () => void; o
           <p className="fiche-meta">
             {[articleApercu.marque, cat?.nom, cat?.sousCategories.find((s) => s.id === f.sousCategorie)?.nom].filter(Boolean).join(" · ")}
           </p>
-          <span className={"etiquette" + (f.disponible ? "" : " orange")}>{f.disponible ? "Disponible" : "Sur commande"}</span>
           <div className="bloc">
             <div className="fiche-prix">{f.prix || "Prix sur demande"}</div>
             {f.description && <p className="fiche-desc">{f.description}</p>}
@@ -348,10 +347,6 @@ function Formulaire({ onDeconnexion, onEdition }: { onDeconnexion: () => void; o
             <label className="champ"><span>Description</span>
               <textarea value={f.description} onChange={(e) => maj({ description: e.target.value })} maxLength={2000} rows={4}
                 placeholder="Matière, taille ou pointure, état, contenu (boîte, dustbag…)" />
-            </label>
-            <label className="interrupteur">
-              <input type="checkbox" checked={f.disponible} onChange={(e) => maj({ disponible: e.target.checked })} />
-              <span>Disponible tout de suite <small>(sinon « Sur commande »)</small></span>
             </label>
             <label className="interrupteur">
               <input type="checkbox" checked={f.selectionWhatsApp} onChange={(e) => maj({ selectionWhatsApp: e.target.checked })} />

@@ -1014,3 +1014,6 @@ html[data-modele="frame"] :has(> .acc + .pied) {
 html[data-modele="frame"]:has(.acc + .pied), html[data-modele="frame"]:has(.acc + .pied) body { background-color: #f2cfd8; }
 /* Une fois qu'on a défilé, le fondu du bandeau est plus court pour ne pas délaver la conciergerie */
 html[data-modele="frame"]:has(.acc) .entete.defile::before { bottom: -18px; }
+
+/* Fiche article : plus de statut « Disponible / Sur commande » (sauf Classique, inchangé) */
+html:not([data-modele="classique"]) .fiche-meta + .etiquette { display: none; }

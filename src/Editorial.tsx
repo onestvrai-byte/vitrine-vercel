@@ -380,7 +380,6 @@ export function CarteEditoriale({ a, i = 0 }: { a: Article; i?: number }) {
       <span className="ed-carte-photo">
         <img src={a.photos[0]} alt={a.titre} loading="lazy" decoding="async" />
         {a.photos[1] && <img className="ed-carte-photo-2" src={a.photos[1]} alt="" loading="lazy" decoding="async" aria-hidden="true" />}
-        {a.disponible === false && <span className="ed-carte-etat">Sur commande</span>}
       </span>
       <span className="ed-carte-infos">
         {surtitre && <span className="ed-carte-marque">{surtitre}</span>}
